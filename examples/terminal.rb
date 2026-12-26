@@ -47,7 +47,8 @@ module Terminal
   end
 
   def table(title, headers, rows)
-    puts "\n  #{paint(title)}", ''
+    puts "\n  #{paint(title)}"
+    puts unless @lines
     widths = [headers, *rows].transpose.map { |column| column.map(&:length).max }
     gap = column_gap(widths) unless ENV.key?('PLAIN')
     return cards(headers, rows) unless gap

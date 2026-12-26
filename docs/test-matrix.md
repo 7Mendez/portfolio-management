@@ -310,3 +310,4 @@ DOC-01 a DOC-06 tienen evidencia local. DOC-07 y DOC-08 requieren la conversaci�
 | DOC-09 | Terminal interactiva | Recorrer tres pantallas, editar 50/50 a 40/60 antes de calcular, comprobar una barra y resultados editados. |
 | DOC-10 | Terminal de 24 filas | Aislar la sesión, paginar resultados, volver y restaurar la terminal al salir. |
 | DOC-11 | Terminal interactiva | Intercalar flechas, rueda, clics SGR y X10 entre dígitos. Conservar cantidad, borrado y salida con Ctrl+C. |
+| DOC-12 | AAPL 4, META 2 al 50/50, terminal 76 × 40 | Ver las dos operaciones y la comparación en una pantalla. A 24 filas, mantener títulos y datos juntos. |

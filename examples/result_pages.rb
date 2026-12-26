@@ -43,10 +43,34 @@ module ResultPages
     [(height.positive? ? height : 24) - 11, 1].max
   end
 
+  # Keep each table or group of instructions together whenever it fits.
+  def paginate(lines, size)
+    pages = [[]]
+    lines.chunk(&:empty?).each do |blank, block|
+      next if blank
+
+      append_block(pages, block, size)
+    end
+    pages
+  end
+
+  def append_block(pages, block, size)
+    pages << [] if pages.last.any? && pages.last.size + block.size + 1 > size
+    pages.last << '' if pages.last.any?
+    fill_pages(pages, block, size)
+  end
+
+  def fill_pages(pages, block, size)
+    block.each do |line|
+      pages << [] if pages.last.size == size
+      pages.last << line
+    end
+  end
+
   def page_choice
     arrows = %w[< >]
     loop do
-      pages = @results.each_slice(page_size).to_a
+      pages = paginate(@results, page_size)
       @page = @page.clamp(0, pages.size - 1)
       draw_page(pages)
       choice = ask('[Enter/q] Salir · Opción').downcase
@@ -59,7 +83,9 @@ module ResultPages
   def draw_page(pages)
     screen(3)
     puts paint("  Capital total    #{money(@positions.sum(&:market_value))}", :strong)
-    puts pages.fetch(@page)
+    page = pages.fetch(@page)
+    puts if page.size < page_size
+    puts page
     puts paint("  #{@page + 1}/#{pages.size}   [<] Anterior  [>] Siguiente") if pages.size > 1
     puts '', '  [1] Objetivo    [2] Cantidades', '  [3] Detalle     [4] Nueva cartera'
   end

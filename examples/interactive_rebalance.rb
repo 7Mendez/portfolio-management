@@ -209,7 +209,7 @@ class InteractiveRebalance
   def simulate
     section('03 / 03   Plan de reequilibrio') unless screen?
     @plan = PlanTable.new(positions: @positions, target_allocation: @targets)
-    present { @preset ? @plan.compare : @plan.print_result }
+    present { @preset ? @plan.compare(compact: screen?) : @plan.print_result }
   end
 
   def navigate

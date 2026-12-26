@@ -2,16 +2,47 @@
 
 # Each alternative starts from the same position order and prices.
 module Comparison
-  def compare
+  def compare(compact: false)
     whole = whole_plan if @units.values.all? { |quantity| quantity.frac.zero? }
+    return overview(whole) if compact
+
     comparison_table(whole)
     metrics(whole) if whole && @total.positive?
+    summaries(whole)
+  end
+
+  def summaries(whole)
     if whole
       puts(whole.render_lines { whole.summary('A · Acciones enteras') })
     else
       puts 'Enteras no disponibles.', 'Ya hay fracciones en la cartera.'
     end
     summary('B · Fraccionarias (0.01)')
+  end
+
+  def overview(whole)
+    comparison_table(whole)
+    return puts '  Sin capital para distribuir.' if @total.zero?
+
+    rows = [['Fracciones', *indicators]]
+    rows.unshift(['Enteras', *whole.indicators]) if whole
+    table('Resultado por modalidad', %w[Modalidad Invertido Efectivo Órdenes Desvío], rows)
+    puts '', paint('  Operaciones propuestas')
+    puts whole ? whole.instructions('Enteras') : '    Enteras · No aplican con posiciones fraccionarias.'
+    puts instructions('Fracciones')
+  end
+
+  def instructions(label)
+    if @trades.empty?
+      reason = @plan.warning ? 'Sin cambios. Ningún plan evaluado mejora el ajuste.' : 'Objetivo cumplido'
+      return "    #{label} · #{reason}"
+    end
+
+    @plan.trades.map.with_index do |trade, index|
+      action = trade.side == :sell ? 'Vender' : 'Comprar'
+      text = "#{action} #{number(trade.quantity)} #{trade.symbol} por #{money(trade.amount)}"
+      "    #{(index.zero? ? label : '').ljust(12)}#{highlight(text, action)}"
+    end
   end
 
   def summary(label)
