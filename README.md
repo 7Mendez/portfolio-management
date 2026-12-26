@@ -54,7 +54,7 @@ La consola guía la captura en tres pasos. La barra muestra cuánto has asignado
 
 **Captura manual.** Escribe `m` y después el número de activos. Cuenta cada símbolo una sola vez, incluidos los que quieres incorporar. Ingresa el precio, el incremento y la cantidad actual de cada activo. Pulsa Enter en el incremento para operar con acciones enteras o escribe `0.01` para centésimas. Usa cantidad `0` si todavía no tienes acciones del activo.
 
-Después, indica el porcentaje objetivo de cada símbolo. Escribe `30` para indicar 30% o `0` para salir de una posición. Después de cada entrada verás el porcentaje pendiente. Si superas el saldo, solo se repite ese campo. Si al final falta parte del 100%, puedes corregir los porcentajes sin repetir los demás datos.
+Después, indica el porcentaje objetivo de cada símbolo. Escribe `30` para indicar 30% o `0` para salir de una posición. Pulsa Enter en un porcentaje para asignar todo el saldo pendiente a ese activo. Después de cada entrada verás el porcentaje pendiente. Si superas el saldo, solo se repite ese campo. Si al final falta parte del 100%, puedes corregir los porcentajes sin repetir los demás datos.
 
 Después de cada simulación, escribe `s` para probar otros porcentajes con las cantidades y precios originales. Las operaciones propuestas no se acumulan. Pulsa Enter o escribe `n` para terminar.
 

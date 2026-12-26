@@ -54,7 +54,8 @@ module TargetInput
     remaining = BigDecimal(100)
     positions.map do |position|
       stock = position.stock
-      weight = decimal("#{stock.symbol} (%) [0–#{percent(remaining)}]") { |n| n.between?(0, remaining) }
+      prompt = "#{stock.symbol} (%) [Enter = #{percent(remaining)}%]"
+      weight = decimal(prompt, default: remaining) { |n| n.between?(0, remaining) }
       remaining -= weight
       progress(remaining)
       [stock, weight]

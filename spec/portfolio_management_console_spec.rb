@@ -113,4 +113,9 @@ RSpec.describe PortfolioManagement do
     expect(output).to include('AAPL | Vender | 0.75 | 150', 'AMZN | Comprar | 1.5 | 150')
     expect(output).not_to include('Modalidad')
   end
+
+  it 'assigns the remaining percentage on Enter', case_id: 'CLI-17' do
+    output = run_example('interactive_rebalance', "2\n2\n1\n50\n\nn\n")
+    expect(output).to include('AMZN (%) [Enter = 50%]', 'Por asignar: 0%', 'AMZN | 100 | 1 | 100 | 20% | 50%')
+  end
 end
