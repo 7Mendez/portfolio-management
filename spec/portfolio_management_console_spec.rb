@@ -23,31 +23,31 @@ RSpec.describe PortfolioManagement do
   end
 
   it 'keeps holdings while correcting user input', case_id: 'CLI-03' do
-    input = "2\nmeta\n0\n600\n\n10\nMETA\nAAPL\n200\n\n20\n30\n60\n30\n70\n"
+    input = "m\n2\nmeta\n0\n600\n\n10\nMETA\nAAPL\n200\n\n20\n30\n60\n30\n70\n"
     output = run_example('interactive_rebalance', input)
     expect(output).to include('Dato inválido', 'sin repetir', 'Debe ser 100%', run_example('basic_rebalance'))
   end
 
   it 'shows a balanced holding without orders', case_id: 'CLI-04' do
-    output = run_example('interactive_rebalance', "1\nABC\n10\n0.01\n0.25\n100\n")
+    output = run_example('interactive_rebalance', "m\n1\nABC\n10\n0.01\n0.25\n100\n")
     expect(output).to include('Sin operaciones', 'ABC | 0.25 | 2.5 | 100%')
     expect(output).not_to include('Comprar', 'Vender')
   end
 
   it 'cancels incomplete input', case_id: 'CLI-05' do
-    output = run_example('interactive_rebalance', "2\nMETA\n")
+    output = run_example('interactive_rebalance', "m\n2\nMETA\n")
     expect(output).to include('Captura cancelada')
     expect(output).not_to include('Cartera proyectada')
   end
 
   it 'distinguishes zero capital from balanced holdings', case_id: 'CLI-06' do
-    output = run_example('interactive_rebalance', "1\nMETA\n10\n\n0\n100\n")
+    output = run_example('interactive_rebalance', "m\n1\nMETA\n10\n\n0\n100\n")
     expect(output).to include('Sin capital', 'META | 0 | 0 | — | 100%')
     expect(output).not_to include('coincide con el objetivo')
   end
 
   it 'recalculates from the original holdings when targets change', case_id: 'CLI-07' do
-    input = "2\nMETA\n600\n\n10\nAAPL\n200\n\n20\n30\n70\ns\n60\n40\nn\n"
+    input = "m\n2\nMETA\n600\n\n10\nAAPL\n200\n\n20\n30\n70\ns\n60\n40\nn\n"
     output = run_example('interactive_rebalance', input)
     expect(output.scan('Cartera proyectada').size).to eq(2)
     expect(output).to include('META | Vender | 5', 'META | 10 | 6000 | 60% | 60%', 'Sin operaciones')
@@ -55,7 +55,7 @@ RSpec.describe PortfolioManagement do
   end
 
   it 'tracks the unallocated percentage and retries only the excess', case_id: 'CLI-08' do
-    input = "3\nAAPL\n100\n\n10\nAMZN\n100\n\n0\nTSLA\n100\n\n0\n40\n50\n11\n10\nn\n"
+    input = "m\n3\nAAPL\n100\n\n10\nAMZN\n100\n\n0\nTSLA\n100\n\n0\n40\n50\n11\n10\nn\n"
     output = run_example('interactive_rebalance', input)
     expect(output.scan(/Por asignar: (\d+)%/).flatten).to eq(%w[60 10 0])
     expect(output.scan('TSLA (%)').size).to eq(2)
@@ -80,5 +80,18 @@ RSpec.describe PortfolioManagement do
     output = run_example('basic_rebalance', width: 40)
     expect(output).to include("META\n Precio: 600", 'Acciones: 35', 'Valor: 7000')
     expect(output.lines.map { |line| line.chomp.size }.max).to be <= 40
+  end
+
+  it 'uses three quotes without manual setup', case_id: 'CLI-12' do
+    output = run_example('interactive_rebalance', "3\n10\n0\n0\n40\n50\n10\nn\n")
+    expect(output.scan(/acciones de (\w+) tienes/).flatten).to eq(%w[AAPL AMZN TSLA])
+    expect(output).to include('Valor actual: 2000', 'Cartera proyectada')
+    expect(output).not_to include('Precio actual', 'Símbolo del activo', 'Incremento')
+  end
+
+  it 'accepts distinct preset indices', case_id: 'CLI-13' do
+    output = run_example('interactive_rebalance', "2,2\n2,4\n1\n1\n50\n50\nn\n")
+    expect(output.scan(/acciones de (\w+) tienes/).flatten).to eq(%w[AMZN META])
+    expect(output).to include('sin repetir', 'Valor actual: 700')
   end
 end

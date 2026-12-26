@@ -73,11 +73,53 @@ module TargetInput
   end
 end
 
+# A count takes the first stocks. Commas select specific rows.
+module SampleMenu
+  include ConsoleInput
+
+  SAMPLES = { 'AAPL' => 200, 'AMZN' => 100, 'TSLA' => 250, 'META' => 600, 'MSFT' => 400 }.freeze
+
+  private
+
+  def choose_samples
+    show_menu
+    loop do
+      choice = ask('Selección').downcase
+      return if choice == 'm'
+
+      selection = parse_selection(choice)
+      return selection if selection
+
+      puts paint('Usa números del 1 al 5 sin repetir.', :error)
+    end
+  end
+
+  def show_menu
+    section('01 / 03   Posiciones actuales')
+    puts 'Precios ficticios · Acciones enteras'
+    SAMPLES.each_with_index do |(symbol, price), index|
+      puts format('  %<id>d   %<symbol>-5s  %<price>4d', id: index + 1, symbol:, price:)
+    end
+    puts paint('[Enter] Todos los activos', :strong), '[1–5]   Cantidad (3 = primeros tres)',
+         '[1,3,5] Elegir filas por número', '[m]     Captura manual'
+  end
+
+  def parse_selection(choice)
+    return SAMPLES if choice.empty?
+    return SAMPLES.first(choice.to_i) if choice.match?(/\A[1-5]\z/)
+    return unless choice.match?(/\A[1-5](?: *, *[1-5])+\z/)
+
+    indices = choice.split(',').map(&:to_i)
+    return unless indices.uniq == indices
+
+    indices.map { |id| SAMPLES.to_a.fetch(id - 1) }
+  end
+end
+
 # Keep the original holdings while the user adjusts the target percentages.
 class InteractiveRebalance
   include TargetInput
-
-  SAMPLES = { 'AAPL' => 200, 'AMZN' => 100, 'TSLA' => 250, 'META' => 600, 'MSFT' => 400 }.freeze
+  include SampleMenu
 
   def run
     section('PORTFOLIO  /  Simulador de cartera')
@@ -118,17 +160,9 @@ class InteractiveRebalance
     false
   end
 
-  def asset_count
-    section('01 / 03   Posiciones actuales')
-    puts 'Precios ficticios · Acciones enteras'
-    SAMPLES.each { |symbol, price| puts format('  %<symbol>-5s  %<price>4d', symbol:, price:) }
-    puts paint('[Enter] Usar estos cinco activos', :strong), '[1…n]   Ingresar activos manualmente'
-    decimal('Número de activos', default: 0) { |n| n.positive? && n.frac.zero? }.to_i
-  end
-
-  def sample_positions
+  def sample_positions(selection)
     puts paint('Enter equivale a 0 acciones.', :muted)
-    positions = SAMPLES.map do |symbol, price|
+    positions = selection.map do |symbol, price|
       stock = PortfolioManagement::Stock.new(symbol:, current_price: price)
       quantity = decimal("¿Cuántas acciones de #{symbol} tienes?", default: 0) { |n| n.frac.zero? }
       PortfolioManagement::Position.new(stock:, quantity:)
@@ -138,8 +172,10 @@ class InteractiveRebalance
   end
 
   def holdings
-    count = asset_count
-    return sample_positions if count.zero?
+    selection = choose_samples
+    return sample_positions(selection) if selection
+
+    count = decimal('Número de activos manuales') { |n| n.positive? && n.frac.zero? }.to_i
 
     manual_positions(count)
   end

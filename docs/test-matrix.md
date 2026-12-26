@@ -292,3 +292,5 @@ DOC-01 a DOC-06 tienen evidencia local. DOC-07 y DOC-08 requieren la conversaci�
 | CLI-09 | Enter para cinco activos de ejemplo, 10 AAPL y el resto vacío, objetivo 50% AAPL y 50% AMZN | Sin capturar precios, mostrar 2,000 de capital y proponer vender 5 AAPL y comprar 10 AMZN. |
 | CLI-10 | Salir con :q desde una pregunta | Terminar sin emitir órdenes ni secuencias ANSI en salida redirigida. |
 | CLI-11 | Simular una terminal de 40 columnas | Presentar los datos por activo sin perder cantidades ni importes. |
+| CLI-12 | Elegir 3 activos precargados | Pedir solo cantidades y objetivos de AAPL, AMZN y TSLA. |
+| CLI-13 | Elegir 2,2 y luego 2,4 | Rechazar duplicados y usar AMZN y META con precios precargados. |
