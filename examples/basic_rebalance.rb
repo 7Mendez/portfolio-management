@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'portfolio_management'
+require_relative 'plan_table'
 
 meta = PortfolioManagement::Stock.new(symbol: 'META', current_price: 600)
 apple = PortfolioManagement::Stock.new(symbol: 'AAPL', current_price: 200)
@@ -10,6 +11,4 @@ account = PortfolioManagement::Portfolio.new(
   target_allocation: [[meta, 30], [apple, 70]]
 )
 
-plan = account.rebalance
-plan.trades.each { |trade| puts [trade.side, trade.symbol, trade.quantity.to_s('F'), trade.amount.to_s('F')].join(' ') }
-puts "Cash: #{BigDecimal(plan.remaining_cash).to_s('F').delete_suffix('.0')}"
+PlanTable.print(account)

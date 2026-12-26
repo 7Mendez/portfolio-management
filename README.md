@@ -2,14 +2,32 @@
 
 Biblioteca Ruby que calcula qué acciones comprar o vender para acercar una cartera a su distribución objetivo. Devuelve un plan con cantidades, importes y efectivo sobrante. Consultar el plan conserva las posiciones originales y no ejecuta órdenes.
 
-## Ejemplo de reequilibrio
+## Ejemplos de reequilibrio
 
-Con una cartera de 10,000 y un objetivo de 30% en META y 70% en AAPL, las ventas financian las compras.
+### 1. Alcanzar el objetivo sin dejar efectivo
 
-| Acción | Posición inicial | Objetivo | Operación propuesta | Posición final |
-|---|---:|---:|---|---:|
-| META | 10 × 600 | 3,000 | Vender 5 por 3,000 | 5 |
-| AAPL | 20 × 200 | 7,000 | Comprar 15 por 3,000 | 35 |
+La cartera vale **10,000**. META representa el 60% del valor y su objetivo es el 30%. Para reducir esa posición en 3,000, el plan propone vender 5 acciones a 600. Con ese importe se pueden comprar 15 acciones de AAPL a 200.
+
+| Activo | Precio | Acciones actuales | Peso actual | Objetivo | Operación propuesta | Acciones finales | Valor final |
+|---|---:|---:|---:|---:|---|---:|---:|
+| META | 600 | 10 | 60% | 30% | Vender 5 | 5 | 3,000 |
+| AAPL | 200 | 20 | 40% | 70% | Comprar 15 | 35 | 7,000 |
+
+El plan alcanza la distribución 30/70 y deja **0 en efectivo**. [Ver el ejemplo en Ruby](examples/basic_rebalance.rb).
+
+### 2. Combinar acciones enteras y fraccionarias
+
+En este ejemplo, la cartera tiene 100 acciones de CASHCO a 100 cada una. Al venderlas, el presupuesto es de 5,000 para META y 5,000 para AAPL. META se puede comprar en centésimas y AAPL solo en unidades enteras.
+
+| Activo | Precio | Objetivo | Operación propuesta | Valor final | Peso final |
+|---|---:|---:|---|---:|---:|
+| CASHCO | 100 | 0% | Vender 100 | 0 | 0% |
+| META | 600 | 50% | Comprar 8.33 | 4,998 | 49.98% |
+| AAPL | 300 | 50% | Comprar 16 | 4,800 | 48% |
+| Efectivo | — | 0% | Conservar el sobrante | 202 | 2.02% |
+| **Total** | | **100%** | | **10,000** | **100%** |
+
+**¿Por qué quedan 202 en efectivo?** Del presupuesto de META sobran 2 y del de AAPL sobran 200. Como el plan ya mejora la distribución, conserva ambos sobrantes sin superar el presupuesto de cada activo. [Ver el ejemplo en Ruby](examples/mixed_quantity_increments.rb).
 
 ## Ejecutar en local
 
@@ -20,14 +38,6 @@ bundle install
 bundle exec ruby -Ilib examples/basic_rebalance.rb
 bundle exec ruby -Ilib examples/mixed_quantity_increments.rb
 bundle exec rake verify
-```
-
-El primer ejemplo reproduce la tabla anterior. El segundo combina acciones enteras y fraccionarias y conserva 202 en efectivo.
-
-```text
-sell META 5.0 3000.0
-buy AAPL 15.0 3000.0
-Cash: 0
 ```
 
 ## Integrar en una aplicación
