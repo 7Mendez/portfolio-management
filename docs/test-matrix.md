@@ -289,3 +289,4 @@ DOC-01 a DOC-06 tienen evidencia local. DOC-07 y DOC-08 requieren la conversaci�
 | CLI-06 | Todas las cantidades en cero | Indicar que no hay capital y mostrar pesos indefinidos. |
 | CLI-07 | Cambiar de 30/70 a 60/40 sobre las posiciones de CLI-01 | Mostrar dos planes sin recapturar posiciones. El segundo no propone operaciones. |
 | CLI-08 | Asignar 40%, 50% y 10%, con un intento de 11% al final | Mostrar 60%, 10% y 0% pendientes. Repetir solo el último campo si supera el saldo. |
+| CLI-09 | Enter para cinco activos de ejemplo, 10 AAPL y el resto vacío, objetivo 50% AAPL y 50% AMZN | Sin capturar precios, mostrar 2,000 de capital y proponer vender 5 AAPL y comprar 10 AMZN. |

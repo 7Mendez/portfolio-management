@@ -3,8 +3,35 @@
 require 'portfolio_management'
 require_relative 'plan_table'
 
+# Shared prompts for the sample and manual portfolios.
+module ConsoleInput
+  private
+
+  def ask(prompt)
+    print "#{prompt}: "
+    $stdout.flush
+    $stdin.readline.strip
+  end
+
+  def decimal(prompt, default: nil)
+    loop do
+      text = ask(prompt)
+      return default if text.empty? && default
+
+      value = BigDecimal(text) if text.match?(/\A\d+(?:\.\d+)?\z/)
+      return value if value && yield(value)
+
+      puts 'Dato inválido. Revisa el rango y usa punto para los decimales.'
+    end
+  end
+end
+
 # Keep the original holdings while the user adjusts the target percentages.
 class InteractiveRebalance
+  include ConsoleInput
+
+  SAMPLES = { 'AAPL' => 200, 'AMZN' => 100, 'TSLA' => 250, 'META' => 600, 'MSFT' => 400 }.freeze
+
   def run
     puts 'Reequilibrio de cartera · Simulación sin ejecución de órdenes'
     puts 'Incluye también los activos que deseas comprar. Usa punto decimal y cantidades sin separadores de miles.'
@@ -39,31 +66,32 @@ class InteractiveRebalance
     false
   end
 
-  def ask(prompt)
-    print "#{prompt}: "
-    $stdout.flush
-    $stdin.readline.strip
-  end
-
-  def decimal(prompt, default: nil)
-    loop do
-      text = ask(prompt)
-      return default if text.empty? && default
-
-      value = BigDecimal(text) if text.match?(/\A\d+(?:\.\d+)?\z/)
-      return value if value && yield(value)
-
-      puts 'Dato inválido. Revisa el rango y usa punto para los decimales.'
-    end
-  end
-
   def asset_count
-    decimal('Número de activos distintos') { |n| n.positive? && n.frac.zero? }.to_i
+    puts 'Precios ficticios por acción (acciones enteras)'
+    SAMPLES.each { |symbol, price| puts format('%<symbol>-5s | %<price>4d', symbol:, price:) }
+    prompt = 'Pulsa Enter para usar estos cinco activos o escribe cuántos quieres ingresar manualmente'
+    decimal(prompt, default: 0) { |n| n.positive? && n.frac.zero? }.to_i
+  end
+
+  def sample_positions
+    positions = SAMPLES.map do |symbol, price|
+      stock = PortfolioManagement::Stock.new(symbol:, current_price: price)
+      quantity = decimal("¿Cuántas acciones de #{symbol} tienes? [Enter = 0]", default: 0) { |n| n.frac.zero? }
+      PortfolioManagement::Position.new(stock:, quantity:)
+    end
+    puts "Valor actual: #{positions.sum(&:market_value).to_s('F').delete_suffix('.0')}"
+    positions
   end
 
   def holdings
-    entries = {}
     count = asset_count
+    return sample_positions if count.zero?
+
+    manual_positions(count)
+  end
+
+  def manual_positions(count)
+    entries = {}
     until entries.size == count
       symbol = next_symbol(entries, count)
       entries[symbol] = position(symbol)

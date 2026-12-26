@@ -60,4 +60,12 @@ RSpec.describe PortfolioManagement do
     expect(output.scan('TSLA (%)').size).to eq(2)
     expect(output).to include('Cartera proyectada')
   end
+
+  it 'offers five sample stocks and collects quantities before targets', case_id: 'CLI-09' do
+    input = ['', 10, '', '', '', '', 50, 50, 0, 0, 0, 'n'].join("\n")
+    output = run_example('interactive_rebalance', input)
+    expect(output).to include('AAPL | Vender | 5 | 1000', 'AMZN | Comprar | 10 | 1000', 'Valor actual: 2000')
+    expect(output.scan('¿Cuántas acciones').size).to eq(5)
+    expect(output).not_to include('Precio actual (> 0)')
+  end
 end

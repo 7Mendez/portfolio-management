@@ -46,7 +46,9 @@ bundle exec rake verify
 bundle exec ruby -Ilib examples/interactive_rebalance.rb
 ```
 
-Cuenta cada símbolo una sola vez, incluidos los que quieres incorporar. Ingresa el precio, el incremento y la cantidad actual de cada activo. Pulsa Enter en el incremento para operar con acciones enteras o escribe `0.01` para centésimas. Usa cantidad `0` si todavía no tienes acciones del activo.
+**Inicio rápido.** Pulsa Enter para usar AAPL, AMZN, TSLA, META y MSFT con precios ficticios y acciones enteras. Indica cuántas tienes de cada una o pulsa Enter para dejar la cantidad en cero. Verás el valor actual antes de elegir los porcentajes objetivo.
+
+**Captura manual.** Escribe el número de activos en lugar de pulsar Enter. Cuenta cada símbolo una sola vez, incluidos los que quieres incorporar. Ingresa el precio, el incremento y la cantidad actual de cada activo. Pulsa Enter en el incremento para operar con acciones enteras o escribe `0.01` para centésimas. Usa cantidad `0` si todavía no tienes acciones del activo.
 
 Después, indica el porcentaje objetivo de cada símbolo. Escribe `30` para indicar 30% o `0` para salir de una posición. Después de cada entrada verás el porcentaje pendiente. Si superas el saldo, solo se repite ese campo. Si al final falta parte del 100%, puedes corregir los porcentajes sin repetir los demás datos.
 
