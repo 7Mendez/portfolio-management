@@ -1,6 +1,6 @@
 # Portfolio Management
 
-[Conversación con ChatGPT](https://chatgpt.com/share/6b2fd821-5a00-83e8-be6a-ea6ee49e0882)
+[Conversación con ChatGPT sobre el desarrollo del proyecto](https://chatgpt.com/share/6b2fd969-86f0-83e8-89f0-931116691789)
 
 Biblioteca Ruby para calcular **qué acciones comprar o vender** según el valor actual de una cartera y su distribución objetivo. `Portfolio#rebalance` devuelve un plan con cantidades, importes y efectivo restante. Las posiciones originales se conservan y la aplicación decide si ejecuta las órdenes.
 
