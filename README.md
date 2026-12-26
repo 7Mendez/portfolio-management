@@ -40,6 +40,18 @@ bundle exec ruby -Ilib examples/mixed_quantity_increments.rb
 bundle exec rake verify
 ```
 
+### Probar con tus propios datos
+
+```sh
+bundle exec ruby -Ilib examples/interactive_rebalance.rb
+```
+
+Cuenta cada símbolo una sola vez, incluidos los que quieres incorporar. Ingresa el precio, el incremento y la cantidad actual de cada activo. Pulsa Enter en el incremento para operar con acciones enteras o escribe `0.01` para centésimas. Usa cantidad `0` si todavía no tienes acciones del activo.
+
+Después, indica el porcentaje objetivo de cada símbolo. Escribe `30` para indicar 30% o `0` para salir de una posición. Si la suma difiere de 100%, puedes corregir los porcentajes sin repetir los demás datos.
+
+Los tres ejemplos muestran la cartera actual, las operaciones propuestas y la cartera proyectada. Los pesos se muestran redondeados a dos decimales. Si el valor total es cero, el peso aparece como `—`.
+
 ## Integrar en una aplicación
 
 Añade el directorio lib a la ruta de carga o copia su contenido al lib de la aplicación. Declara bigdecimal en el proyecto anfitrión. La biblioteca no depende de Rails. Usa un único punto de entrada.

@@ -276,3 +276,13 @@ DOC-01 a DOC-06 tienen evidencia local. DOC-07 y DOC-08 requieren la conversaci�
 | DOC-06 | Resultados de rendimiento | Registrar entorno, muestras, mediciones y escenarios pendientes según performance.md. |
 | DOC-07 | docs/llm-conversation.md o enlace compartido accesible | Incluir los intercambios visibles de usuario y asistente sobre el ejercicio hasta el cierre, incluidas revisiones y uso de agentes. Identificar omisiones por privacidad, retirar secretos y no inventar mensajes. Un resumen aislado es insuficiente. |
 | DOC-08 | Enlace desde el README | Verificar que abre la conversación completa sin depender de la sesión personal del autor. Revisar privacidad antes de publicar. |
+
+## Ejemplos de consola
+
+| ID | Escenario | Resultado esperado |
+|---|---|---|
+| CLI-01 | META 10 a 600 y AAPL 20 a 200, objetivo 30/70 | Mostrar pesos iniciales y finales, venta de 5, compra de 15 y efectivo cero. |
+| CLI-02 | Salida de CASHCO y entrada de META y AAPL con incrementos distintos | Mostrar 8.33 y 16 acciones finales y 202 de efectivo (2.02%). |
+| CLI-03 | Captura interactiva con precio inválido, símbolo repetido y objetivo incompleto | Permitir corregir y obtener el mismo plan que en CLI-01. |
+| CLI-04 | Cartera equilibrada con un activo | Mostrar la posición sin proponer órdenes. |
+| CLI-05 | Entrada interrumpida | Terminar sin calcular un plan parcial. |

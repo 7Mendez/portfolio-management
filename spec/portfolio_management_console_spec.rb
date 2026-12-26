@@ -1,0 +1,41 @@
+# frozen_string_literal: true
+
+require 'open3'
+
+RSpec.describe PortfolioManagement do
+  def run_example(name, input = '')
+    output, error, result = Open3.capture3(RbConfig.ruby, '-Ilib', "examples/#{name}.rb", stdin_data: input)
+    raise error unless result.success?
+
+    output.force_encoding('UTF-8').squeeze(' ')
+  end
+
+  it 'shows the initial weights, trades and projection', case_id: 'CLI-01' do
+    output = run_example('basic_rebalance')
+    expect(output).to include('META | 600 | 10 | 6000 | 60% | 30%', 'META | Vender | 5 | 3000',
+                              'AAPL | Comprar | 15 | 3000', 'AAPL | 35 | 7000 | 70% | 70%', 'Efectivo restante: 0')
+  end
+
+  it 'includes residual cash in the projection', case_id: 'CLI-02' do
+    expect(run_example('mixed_quantity_increments')).to include('META | 8.33 | 4998', 'AAPL | 16 | 4800',
+                                                                'Efectivo | — | 202 | 2.02%')
+  end
+
+  it 'keeps holdings while correcting user input', case_id: 'CLI-03' do
+    input = "2\nmeta\n0\n600\n\n10\nMETA\nAAPL\n200\n\n20\n30\n60\n30\n70\n"
+    output = run_example('interactive_rebalance', input)
+    expect(output).to include('Dato inválido', 'sin repetir', 'Debe ser 100%', run_example('basic_rebalance'))
+  end
+
+  it 'shows a balanced holding without orders', case_id: 'CLI-04' do
+    output = run_example('interactive_rebalance', "1\nABC\n10\n0.01\n0.25\n100\n")
+    expect(output).to include('Sin operaciones', 'ABC | 0.25 | 2.5 | 100%')
+    expect(output).not_to include('Comprar', 'Vender')
+  end
+
+  it 'cancels incomplete input', case_id: 'CLI-05' do
+    output = run_example('interactive_rebalance', "2\nMETA\n")
+    expect(output).to include('Captura cancelada')
+    expect(output).not_to include('Cartera proyectada')
+  end
+end
