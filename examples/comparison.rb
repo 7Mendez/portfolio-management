@@ -26,10 +26,10 @@ module Comparison
 
     rows = [['Fracciones', *indicators]]
     rows.unshift(['Enteras', *whole.indicators]) if whole
-    table('Resultado por modalidad', %w[Modalidad Invertido Efectivo Órdenes Desvío], rows)
+    table('Resultado por modalidad', %w[Modalidad Invertido Efectivo Órdenes Desvío], rows, spaced: true)
     puts '', paint('  Operaciones propuestas')
     puts whole ? whole.instructions('Enteras') : '    Enteras · No aplican con posiciones fraccionarias.'
-    puts instructions('Fracciones')
+    puts '', instructions('Fracciones')
   end
 
   def instructions(label)
