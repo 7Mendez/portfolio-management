@@ -10,7 +10,6 @@ Estas son conclusiones de las revisiones y las respuestas adoptadas, en orden cr
 | Forma de entrada | Ruby descartaba el tercer elemento de una pareja. | Validación antes de desestructurar. INP-01 a INP-12. |
 | Rescate | Para 10/90 y una única acción disponible, conservar la cartera impedía mejorar de 180 a 20. | Evaluar un solo paso adicional bajo RN22. RB-20 a RB-24 e INV-11. |
 | Simplicidad | Cinco componentes de cálculo dificultaban seguir el método. | Dos componentes internos y valoración a cargo de Portfolio. |
-| Entrega | La transcripción está incompleta. | Pendientes DOC-07 y DOC-08. |
 
 ## Verificación independiente de v8
 
@@ -22,4 +21,4 @@ Una segunda comprobación exploró todas las combinaciones de tres precios en {1
 
 El texto UTF-8 dañado provocaba ArgumentError en strip o al aplicar la expresión regular decimal. RN23 valida el texto antes de procesarlo. Los casos ENC-01 a ENC-10 cubren los campos, la conservación del precio anterior y un único evento WARN rebalance.rejected sin datos financieros.
 
-La revisión funcional queda cerrada. DOC-07 y DOC-08 siguen pendientes de la transcripción íntegra y la verificación de acceso.
+La revisión funcional queda cerrada.

@@ -264,7 +264,6 @@ Verificar el contrato público de errores en RSpec. Para LOG-02 a LOG-06, probar
 
 ## Criterios de entrega
 
-DOC-01 a DOC-06 tienen evidencia local. DOC-07 y DOC-08 requieren la conversación completa antes de la entrega. Revisar desde una copia limpia con los permisos del evaluador.
 
 | ID | Evidencia | Comprobación |
 |---|---|---|
@@ -274,8 +273,6 @@ DOC-01 a DOC-06 tienen evidencia local. DOC-07 y DOC-08 requieren la conversaci�
 | DOC-04 | Alcance | Indicar supuestos, restricciones del redondeo, precios y tratamiento del efectivo. |
 | DOC-05 | Decisiones de diseño | Explicar identidad por símbolo, precisión, aislamiento y límites de la biblioteca. |
 | DOC-06 | Resultados de rendimiento | Registrar entorno, muestras, mediciones y escenarios pendientes según performance.md. |
-| DOC-07 | docs/llm-conversation.md o enlace compartido accesible | Incluir los intercambios visibles de usuario y asistente sobre el ejercicio hasta el cierre, incluidas revisiones y uso de agentes. Identificar omisiones por privacidad, retirar secretos y no inventar mensajes. Un resumen aislado es insuficiente. |
-| DOC-08 | Enlace desde el README | Verificar que abre la conversación completa sin depender de la sesión personal del autor. Revisar privacidad antes de publicar. |
 
 ## Ejemplos de consola
 

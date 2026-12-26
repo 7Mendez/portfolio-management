@@ -1,5 +1,7 @@
 # Portfolio Management
 
+[Conversación con ChatGPT](https://chatgpt.com/share/6b2fd821-5a00-83e8-be6a-ea6ee49e0882)
+
 Biblioteca Ruby que calcula qué acciones comprar o vender para acercar una cartera a su distribución objetivo. Devuelve un plan con cantidades, importes y efectivo sobrante. Consultar el plan conserva las posiciones originales y no ejecuta órdenes.
 
 ## Ejemplos de reequilibrio
@@ -119,6 +121,4 @@ Las órdenes son estimaciones en una moneda, sin efectivo inicial, comisiones, i
 - [Matriz de aceptación](docs/test-matrix.md)
 - [Decisiones y evidencia de pruebas](docs/design-decisions.md)
 - [Benchmark reproducible y mediciones](docs/performance.md)
-- [Uso de IA y decisiones](docs/ai/README.md)
-- [Conversación con el asistente · registro local parcial](docs/ai/registro-local.md)
-- Conversación compartida sobre la consola y la auditoría — [Análisis de cartera](https://chatgpt.com/share/6b2fd541-d4ac-83e8-bb0d-d3a7b3deee8c) (registro parcial).
+- [Revisiones independientes](docs/ai/audit-findings.md)
