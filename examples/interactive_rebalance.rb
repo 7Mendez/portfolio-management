@@ -38,6 +38,17 @@ module TargetInput
 
   private
 
+  def show_distribution(positions)
+    total = positions.sum(&:market_value)
+    rows = positions.map do |position|
+      stock = position.stock
+      value = position.market_value
+      [stock.symbol, number(stock.current_price), number(position.quantity), number(value), weight(value, total)]
+    end
+    table('Distribución actual', %w[Activo Precio Acciones Valor Peso], rows)
+    puts '', paint("Valor actual: #{number(total)}", :strong)
+  end
+
   def allocation(positions)
     loop do
       section('02 / 03   Distribución objetivo')
@@ -143,6 +154,7 @@ class InteractiveRebalance
   end
 
   def simulate(positions)
+    show_distribution(positions)
     targets = allocation(positions)
     section('03 / 03   Plan de reequilibrio')
     plan = PlanTable.new(positions:, target_allocation: targets)
@@ -166,13 +178,11 @@ class InteractiveRebalance
   def sample_positions(selection)
     step = BigDecimal('0.01')
     puts paint('Enter = 0 · Se admiten centésimas.', :muted)
-    positions = selection.map do |symbol, price|
+    selection.map do |symbol, price|
       stock = PortfolioManagement::Stock.new(symbol:, current_price: price, quantity_increment: step)
       quantity = decimal("¿Cuántas acciones de #{symbol} tienes?", default: 0) { |n| (n % step).zero? }
       PortfolioManagement::Position.new(stock:, quantity:)
     end
-    puts "Valor actual: #{positions.sum(&:market_value).to_s('F').delete_suffix('.0')}"
-    positions
   end
 
   def holdings

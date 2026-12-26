@@ -298,3 +298,4 @@ DOC-01 a DOC-06 tienen evidencia local. DOC-07 y DOC-08 requieren la conversaci�
 | CLI-15 | Ingresar 1.005 y luego 1.25 AAPL en centésimas | Rechazar la primera cantidad y valorar la segunda en 250. |
 | CLI-16 | 2 AAPL y 1 AMZN al 50/50 en una captura | Enteras dejan 100. Fraccionarias venden 0.75 AAPL y compran 1.5 AMZN, sin efectivo. |
 | CLI-17 | AAPL 50% y Enter en AMZN | Asignar el 50% restante a AMZN y calcular el plan. |
+| CLI-18 | 4 AAPL y 2 META antes de introducir objetivos | Ver 800 (40%) y 1200 (60%) antes de la primera pregunta de distribución. |

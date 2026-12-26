@@ -64,7 +64,7 @@ class PlanTable
   def current(stock)
     units = @units.fetch(stock, 0)
     value = units * stock.current_price
-    [stock.symbol, number(stock.current_price), number(units), number(value), weight(value), target(stock)]
+    [stock.symbol, number(stock.current_price), number(units), number(value), weight(value, @total), target(stock)]
   end
 
   def operations
@@ -85,10 +85,10 @@ class PlanTable
     rows = @stocks.map do |stock|
       units = @units.fetch(stock, 0) + change(stock)
       value = units * stock.current_price
-      [stock.symbol, number(units), number(value), weight(value), target(stock)]
+      [stock.symbol, number(units), number(value), weight(value, @total), target(stock)]
     end
     cash = @plan.remaining_cash
-    rows << ['Efectivo', '—', number(cash), weight(cash), '0%'] if cash.positive?
+    rows << ['Efectivo', '—', number(cash), weight(cash, @total), '0%'] if cash.positive?
     rows
   end
 
@@ -99,17 +99,7 @@ class PlanTable
     trade.side == :sell ? -trade.quantity : trade.quantity
   end
 
-  def weight(value)
-    return '—' if @total.zero?
-
-    "#{number((value * 100 / @total).round(2))}%"
-  end
-
   def target(stock)
     "#{number(@targets.fetch(stock, 0))}%"
-  end
-
-  def number(value)
-    BigDecimal(value).to_s('F').delete_suffix('.0')
   end
 end

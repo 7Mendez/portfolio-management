@@ -118,4 +118,11 @@ RSpec.describe PortfolioManagement do
     output = run_example('interactive_rebalance', "2\n2\n1\n50\n\nn\n")
     expect(output).to include('AMZN (%) [Enter = 50%]', 'Por asignar: 0%', 'AMZN | 100 | 1 | 100 | 20% | 50%')
   end
+
+  it 'shows current weights before requesting targets', case_id: 'CLI-18' do
+    output = run_example('interactive_rebalance', "1,4\n4\n2\n:q\n")
+    preview, prompt = output.split('02 / 03', 2)
+    expect(preview).to include('Valor actual: 2000', 'AAPL | 200 | 4 | 800 | 40%', 'META | 600 | 2 | 1200 | 60%')
+    expect(prompt).to include('AAPL (%)')
+  end
 end

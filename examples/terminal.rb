@@ -8,6 +8,16 @@ module Terminal
 
   private
 
+  def weight(value, total)
+    return '—' if total.zero?
+
+    "#{number((value * 100 / total).round(2))}%"
+  end
+
+  def number(value)
+    BigDecimal(value).to_s('F').delete_suffix('.0')
+  end
+
   def paint(text, style = :accent)
     return text unless $stdout.tty? && ENV['TERM'] != 'dumb' && !ENV.key?('NO_COLOR')
 
