@@ -1,0 +1,17 @@
+plugins:
+  - rubocop-performance
+require: rubocop-rspec
+AllCops:
+  TargetRubyVersion: 3.2
+  NewCops: enable
+  Exclude:
+    - 'vendor/**/*'
+    - 'tmp/**/*'
+# Each acceptance example checks a complete snapshot, including cash and errors.
+RSpec/ExampleLength:
+  Max: 10
+RSpec/MultipleExpectations:
+  Max: 5
+RSpec/NoExpectationExample:
+  AllowedPatterns:
+    - '^check_error$'
