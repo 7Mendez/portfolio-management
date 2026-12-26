@@ -296,3 +296,4 @@ DOC-01 a DOC-06 tienen evidencia local. DOC-07 y DOC-08 requieren la conversaci�
 | CLI-13 | Elegir 2,2 y luego 2,4 | Rechazar duplicados y usar AMZN y META con precios precargados. |
 | CLI-14 | 3 AAPL y 0 AMZN, objetivo 50/50 | En enteras quedan 100. En centésimas vender 1.5 AAPL y comprar 3 AMZN deja 0. |
 | CLI-15 | Ingresar 1.005 y luego 1.25 AAPL en centésimas | Rechazar la primera cantidad y valorar la segunda en 250. |
+| CLI-16 | 2 AAPL y 1 AMZN al 50/50 en una captura | Enteras dejan 100. Fraccionarias venden 0.75 AAPL y compran 1.5 AMZN, sin efectivo. |

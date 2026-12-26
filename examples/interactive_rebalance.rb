@@ -94,18 +94,6 @@ module SampleMenu
     end
   end
 
-  def sample_step
-    puts paint('Modalidad para los activos elegidos', :strong)
-    puts '[Enter] Acciones enteras', '[f]     Fraccionarias (pasos de 0.01)'
-    loop do
-      case ask('Modalidad').downcase
-      when '', 'e' then return 1
-      when 'f' then return BigDecimal('0.01')
-      end
-      puts paint('Pulsa Enter o escribe f.', :error)
-    end
-  end
-
   def show_menu
     section('01 / 03   Posiciones actuales')
     puts 'Precios ficticios por acción'
@@ -155,7 +143,8 @@ class InteractiveRebalance
   def simulate(positions)
     targets = allocation(positions)
     section('03 / 03   Plan de reequilibrio')
-    PlanTable.new(positions:, target_allocation: targets).print
+    plan = PlanTable.new(positions:, target_allocation: targets)
+    @preset ? plan.compare : plan.print
   end
 
   def change_target?
@@ -173,8 +162,8 @@ class InteractiveRebalance
   end
 
   def sample_positions(selection)
-    step = sample_step
-    puts paint('Enter equivale a 0 acciones.', :muted)
+    step = BigDecimal('0.01')
+    puts paint('Enter = 0 · Se admiten centésimas.', :muted)
     positions = selection.map do |symbol, price|
       stock = PortfolioManagement::Stock.new(symbol:, current_price: price, quantity_increment: step)
       quantity = decimal("¿Cuántas acciones de #{symbol} tienes?", default: 0) { |n| (n % step).zero? }
@@ -186,6 +175,7 @@ class InteractiveRebalance
 
   def holdings
     selection = choose_samples
+    @preset = !selection.nil?
     return sample_positions(selection) if selection
 
     count = decimal('Número de activos manuales') { |n| n.positive? && n.frac.zero? }.to_i

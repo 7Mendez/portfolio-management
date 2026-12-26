@@ -22,14 +22,43 @@ class PlanTable
   end
 
   def print
+    print_current
+    print_result
+  end
+
+  def compare
+    print_current
+    section('A · Acciones enteras')
+    if @units.values.all? { |quantity| quantity.frac.zero? }
+      whole_plan.print_result
+    else
+      puts 'Las posiciones iniciales incluyen fracciones. El plan entero requiere cantidades enteras.'
+    end
+    section('B · Fraccionarias (0.01)')
+    print_result
+  end
+
+  def print_current
     puts paint("Valor de la cartera: #{number(@total)}", :strong)
     table('Cartera actual', %w[Activo Precio Acciones Valor Peso Objetivo], @stocks.map { |s| current(s) })
+  end
+
+  def print_result
     operations
     table('Cartera proyectada', %w[Activo Acciones Valor Peso Objetivo], projected)
     puts paint("Efectivo restante: #{number(@plan.remaining_cash)}", :strong)
   end
 
   private
+
+  def whole_plan
+    positions = @units.map do |stock, quantity|
+      whole = PortfolioManagement::Stock.new(symbol: stock.symbol, current_price: stock.current_price)
+      PortfolioManagement::Position.new(stock: whole, quantity:)
+    end
+    targets = positions.map(&:stock).zip(@units.keys.map { |stock| @targets.fetch(stock) })
+    PlanTable.new(positions:, target_allocation: targets)
+  end
 
   def current(stock)
     units = @units.fetch(stock, 0)
