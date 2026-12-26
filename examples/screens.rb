@@ -35,14 +35,22 @@ module Screens
   end
 
   def interactive_targets
-    entries = []
-    @positions.each { |position| capture_weight(entries, position.stock) }
+    entries = initial_weights
     loop do
       target_screen(entries)
-      return entries if accepted?(entries)
-
-      edit_weight(entries)
+      case target_action(entries)
+      when :calculate then return entries
+      when :reset then entries = initial_weights
+      when :add then add_target(entries)
+      when :edit then edit_weight(entries)
+      end
     end
+  end
+
+  def initial_weights
+    entries = []
+    @positions.each { |position| capture_weight(entries, position.stock) }
+    entries
   end
 
   def capture_weight(entries, stock)
@@ -54,15 +62,59 @@ module Screens
     entries << [stock, read_percent("#{stock.symbol} (%) [Enter = #{number(remaining)}%]", remaining)]
   end
 
-  def accepted?(entries)
-    if entries.sum(&:last) < 100
-      puts paint('Falta asignar saldo. Elige una fila.', :sell)
-      return false
+  def target_action(entries)
+    complete = entries.sum(&:last) == 100
+    puts '  [A] Agregar activo   [R] Reiniciar porcentajes'
+    prompt = complete ? '[Enter] Calcular   [E] Editar' : '[Enter] Editar una fila'
+    actions = { 'a' => :add, 'e' => :edit, 'r' => :reset, '' => complete ? :calculate : :edit }
+    loop do
+      action = actions[ask(prompt).downcase]
+      return action if action
+
+      puts 'Elige A, R, E o Enter.'
+    end
+  end
+
+  def add_target(entries)
+    stock = @preset ? available_sample(entries) : manual_target(entries)
+    return unless stock
+
+    @positions << PortfolioManagement::Position.new(stock:, quantity: 0)
+    if entries.sum(&:last) == 100
+      entries << [stock, 0]
+      puts 'Libera porcentaje de una fila para el nuevo activo.'
+      edit_weight(entries)
+    else
+      capture_weight(entries, stock)
+    end
+  end
+
+  def available_sample(entries)
+    available = SampleMenu::SAMPLES.except(*entries.map { |stock, _| stock.symbol })
+    if available.empty?
+      ask('Todos incluidos. Enter para volver')
+      return
     end
 
+    available.each { |symbol, price| puts "  #{symbol}  #{money(price)}" }
+    symbol = new_symbol { |name| available.key?(name) }
+    return unless symbol
+
+    PortfolioManagement::Stock.new(symbol:, current_price: available.fetch(symbol), quantity_increment: '0.01')
+  end
+
+  def manual_target(entries)
+    symbol = new_symbol { |name| entries.none? { |stock, _| stock.symbol == name } }
+    manual_stock(symbol) if symbol
+  end
+
+  def new_symbol
     loop do
-      choice = ask('[Enter] Calcular   [E] Editar').downcase
-      return choice.empty? if choice.empty? || choice == 'e'
+      symbol = ask('Símbolo nuevo [Enter para volver]').upcase
+      return if symbol.empty?
+      return symbol if symbol.match?(/\A[[:graph:]]+\z/) && yield(symbol)
+
+      puts 'Símbolo no disponible o ya incluido.'
     end
   end
 end

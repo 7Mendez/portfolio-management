@@ -233,10 +233,15 @@ class InteractiveRebalance
     end
   end
 
-  def position(symbol)
+  def manual_stock(symbol)
     price = decimal('Precio actual (> 0)', &:positive?)
     step = decimal('Incremento [Enter = 1, ej. 0.01]', default: BigDecimal(1), &:positive?)
-    stock = PortfolioManagement::Stock.new(symbol:, current_price: price, quantity_increment: step)
+    PortfolioManagement::Stock.new(symbol:, current_price: price, quantity_increment: step)
+  end
+
+  def position(symbol)
+    stock = manual_stock(symbol)
+    step = stock.quantity_increment
     quantity = decimal("Cantidad (múltiplo de #{step.to_s('F').sub(/\.0$/, '')})") do |n|
       (n % step).zero?
     end
