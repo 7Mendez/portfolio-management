@@ -94,9 +94,21 @@ module SampleMenu
     end
   end
 
+  def sample_step
+    puts paint('Modalidad para los activos elegidos', :strong)
+    puts '[Enter] Acciones enteras', '[f]     Fraccionarias (pasos de 0.01)'
+    loop do
+      case ask('Modalidad').downcase
+      when '', 'e' then return 1
+      when 'f' then return BigDecimal('0.01')
+      end
+      puts paint('Pulsa Enter o escribe f.', :error)
+    end
+  end
+
   def show_menu
     section('01 / 03   Posiciones actuales')
-    puts 'Precios ficticios · Acciones enteras'
+    puts 'Precios ficticios por acción'
     SAMPLES.each_with_index do |(symbol, price), index|
       puts format('  %<id>d   %<symbol>-5s  %<price>4d', id: index + 1, symbol:, price:)
     end
@@ -161,10 +173,11 @@ class InteractiveRebalance
   end
 
   def sample_positions(selection)
+    step = sample_step
     puts paint('Enter equivale a 0 acciones.', :muted)
     positions = selection.map do |symbol, price|
-      stock = PortfolioManagement::Stock.new(symbol:, current_price: price)
-      quantity = decimal("¿Cuántas acciones de #{symbol} tienes?", default: 0) { |n| n.frac.zero? }
+      stock = PortfolioManagement::Stock.new(symbol:, current_price: price, quantity_increment: step)
+      quantity = decimal("¿Cuántas acciones de #{symbol} tienes?", default: 0) { |n| (n % step).zero? }
       PortfolioManagement::Position.new(stock:, quantity:)
     end
     puts "Valor actual: #{positions.sum(&:market_value).to_s('F').delete_suffix('.0')}"

@@ -63,7 +63,7 @@ RSpec.describe PortfolioManagement do
   end
 
   it 'offers five sample stocks and collects quantities before targets', case_id: 'CLI-09' do
-    input = ['', 10, '', '', '', '', 50, 50, 0, 0, 0, 'n'].join("\n")
+    input = ['', '', 10, '', '', '', '', 50, 50, 0, 0, 0, 'n'].join("\n")
     output = run_example('interactive_rebalance', input)
     expect(output).to include('AAPL | Vender | 5 | 1000', 'AMZN | Comprar | 10 | 1000', 'Valor actual: 2000')
     expect(output.scan('¿Cuántas acciones').size).to eq(5)
@@ -71,7 +71,7 @@ RSpec.describe PortfolioManagement do
   end
 
   it 'exits cleanly without color escapes in pipes', case_id: 'CLI-10' do
-    output = run_example('interactive_rebalance', "\n2\n:q\n")
+    output = run_example('interactive_rebalance', "\n\n2\n:q\n")
     expect(output).to include('Sesión finalizada')
     expect(output).not_to include("\e[", 'Operaciones propuestas')
   end
@@ -83,15 +83,28 @@ RSpec.describe PortfolioManagement do
   end
 
   it 'uses three quotes without manual setup', case_id: 'CLI-12' do
-    output = run_example('interactive_rebalance', "3\n10\n0\n0\n40\n50\n10\nn\n")
+    output = run_example('interactive_rebalance', "3\n\n10\n0\n0\n40\n50\n10\nn\n")
     expect(output.scan(/acciones de (\w+) tienes/).flatten).to eq(%w[AAPL AMZN TSLA])
     expect(output).to include('Valor actual: 2000', 'Cartera proyectada')
     expect(output).not_to include('Precio actual', 'Símbolo del activo', 'Incremento')
   end
 
   it 'accepts distinct preset indices', case_id: 'CLI-13' do
-    output = run_example('interactive_rebalance', "2,2\n2,4\n1\n1\n50\n50\nn\n")
+    output = run_example('interactive_rebalance', "2,2\n2,4\n\n1\n1\n50\n50\nn\n")
     expect(output.scan(/acciones de (\w+) tienes/).flatten).to eq(%w[AMZN META])
     expect(output).to include('sin repetir', 'Valor actual: 700')
+  end
+
+  it 'compares whole and fractional trades for identical holdings', case_id: 'CLI-14' do
+    values = "3\n0\n50\n50\nn\n"
+    whole = run_example('interactive_rebalance', "2\n\n#{values}")
+    fractional = run_example('interactive_rebalance', "2\nf\n#{values}")
+    expect(whole).to include('Efectivo restante: 100')
+    expect(fractional).to include('AAPL | Vender | 1.5 | 300', 'AMZN | Comprar | 3 | 300', 'Efectivo restante: 0')
+  end
+
+  it 'validates fractional holdings in hundredths', case_id: 'CLI-15' do
+    output = run_example('interactive_rebalance', "1\nf\n1.005\n1.25\n100\nn\n")
+    expect(output).to include('Dato inválido', 'Valor actual: 250', 'Sin operaciones')
   end
 end

@@ -48,7 +48,9 @@ bundle exec ruby -Ilib examples/interactive_rebalance.rb
 
 La consola guía la captura en tres pasos. La barra muestra cuánto has asignado. Escribe `:q` para salir desde cualquier pregunta. Si una tabla no cabe, verás los datos agrupados por activo. Usa `NO_COLOR=1` para desactivar el color.
 
-**Inicio rápido.** Pulsa Enter para usar AAPL, AMZN, TSLA, META y MSFT con precios ficticios y acciones enteras. Escribe `3` para usar los tres primeros o `1,3,5` para elegir AAPL, TSLA y MSFT. Indica cuántas tienes de cada una o pulsa Enter para dejar la cantidad en cero. Verás el valor actual antes de elegir los porcentajes objetivo.
+**Inicio rápido.** Pulsa Enter para usar AAPL, AMZN, TSLA, META y MSFT con precios ficticios. Escribe `3` para usar los tres primeros o `1,3,5` para elegir AAPL, TSLA y MSFT. En la modalidad, pulsa Enter para acciones enteras o escribe `f` para operar en pasos de 0.01. Indica cuántas tienes de cada una o pulsa Enter para dejar la cantidad en cero. Verás el valor actual antes de elegir los porcentajes objetivo.
+
+**Prueba ambas modalidades.** Selecciona `2`, ingresa 3 AAPL y 0 AMZN y asigna 50% a cada una. Con acciones enteras quedan 100 en efectivo. Con fracciones, el plan vende 1.5 AAPL y compra 3 AMZN, sin sobrante. En otros escenarios el paso de 0.01 aún puede dejar efectivo.
 
 **Captura manual.** Escribe `m` y después el número de activos. Cuenta cada símbolo una sola vez, incluidos los que quieres incorporar. Ingresa el precio, el incremento y la cantidad actual de cada activo. Pulsa Enter en el incremento para operar con acciones enteras o escribe `0.01` para centésimas. Usa cantidad `0` si todavía no tienes acciones del activo.
 
