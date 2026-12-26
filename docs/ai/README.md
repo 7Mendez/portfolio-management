@@ -8,4 +8,4 @@ Henry definió el alcance financiero, eligió Ruby y RSpec, solicitó una matriz
 
 ## Estado para la postulación
 
-DOC-07 y DOC-08 siguen abiertos. Los extractos permiten revisar parte del proceso. Para cumplir la solicitud de compartir la conversación, incorporar aquí la exportación completa de los mensajes visibles o un enlace compartido. Identificar las omisiones por privacidad y verificar el acceso sin la sesión personal del autor antes de publicar.
+El [registro compartido](../llm-conversation.md) está enlazado desde el README y se verificó el acceso sin sesión. La transcripción íntegra sigue pendiente.

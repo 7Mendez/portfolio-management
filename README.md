@@ -119,4 +119,5 @@ Las órdenes son estimaciones en una moneda, sin efectivo inicial, comisiones, i
 - [Matriz de aceptación](docs/test-matrix.md)
 - [Decisiones y evidencia de pruebas](docs/design-decisions.md)
 - [Benchmark reproducible y mediciones](docs/performance.md)
-- [Uso de IA y extractos de la conversación](docs/ai/README.md) — falta incorporar la transcripción completa para la postulación.
+- [Uso de IA y decisiones](docs/ai/README.md)
+- Conversación compartida sobre la consola y la auditoría — [Análisis de cartera](https://chatgpt.com/share/6b2fd541-d4ac-83e8-bb0d-d3a7b3deee8c) (registro parcial).
