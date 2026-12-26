@@ -1,14 +1,16 @@
 # frozen_string_literal: true
 
 require_relative 'terminal'
+require_relative 'comparison'
 
 # Only the presentation layer projects the plan onto the original positions.
 class PlanTable
   include Terminal
+  include Comparison
 
   WARNINGS = {
     insufficient_capital: 'Capital insuficiente para mejorar la distribución.',
-    no_improvement: 'Con los incrementos permitidos, ningún plan evaluado acerca la cartera al objetivo.'
+    no_improvement: 'Ningún plan evaluado reduce el desvío.'
   }.freeze
 
   def initialize(positions:, target_allocation:)
@@ -23,18 +25,6 @@ class PlanTable
 
   def print
     print_current
-    print_result
-  end
-
-  def compare
-    print_current
-    section('A · Acciones enteras')
-    if @units.values.all? { |quantity| quantity.frac.zero? }
-      whole_plan.print_result
-    else
-      puts 'Las posiciones iniciales incluyen fracciones. El plan entero requiere cantidades enteras.'
-    end
-    section('B · Fraccionarias (0.01)')
     print_result
   end
 
@@ -72,7 +62,7 @@ class PlanTable
 
     return explain_unchanged if @trades.empty?
 
-    puts '', paint('Reequilibrio disponible')
+    puts paint('Reequilibrio disponible')
     rows = @plan.trades.map do |trade|
       [trade.symbol, trade.side == :sell ? 'Vender' : 'Comprar', number(trade.quantity), number(trade.amount)]
     end

@@ -21,6 +21,7 @@ module Terminal
   end
 
   def paint(text, style = :accent)
+    return text if ENV.key?('PLAIN')
     return text unless $stdout.tty? && ENV['TERM'] != 'dumb' && !ENV.key?('NO_COLOR')
 
     "\e[#{COLORS.fetch(style)}m#{text}\e[0m"
@@ -35,13 +36,14 @@ module Terminal
 
   def section(title)
     puts
-    puts paint(title), paint('─' * columns, :muted)
+    puts paint(title)
+    puts paint('─' * columns, :muted) unless ENV.key?('PLAIN')
   end
 
   def table(title, headers, rows)
     puts "\n  #{paint(title)}", ''
     widths = [headers, *rows].transpose.map { |column| column.map(&:length).max }
-    gap = column_gap(widths)
+    gap = column_gap(widths) unless ENV.key?('PLAIN')
     return cards(headers, rows) unless gap
 
     grid(headers, rows, widths, gap)

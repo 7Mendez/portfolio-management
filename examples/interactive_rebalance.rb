@@ -14,7 +14,7 @@ module ConsoleInput
     $stdout.flush
     answer = $stdin.readline.strip
     puts unless $stdin.tty?
-    throw :quit if answer.casecmp?(':q')
+    throw :quit if %w[q :q].include?(answer.downcase)
 
     answer
   end
@@ -50,14 +50,16 @@ module TargetInput
   end
 
   def allocation(positions)
+    targets = nil
     loop do
       section('02 / 03   Distribución objetivo')
       puts 'Usa 0% para salir de una posición.'
-      targets = read_weights(positions)
+      targets ||= read_weights(positions)
       total = targets.sum(&:last)
       return targets if total == 100
 
-      puts paint("Suma: #{percent(total)}%. Debe ser 100%.", :error), 'Repite los porcentajes.'
+      puts paint("Suma: #{percent(total)}%. Debe ser 100%.", :error)
+      edit_weight(targets)
     end
   end
 
@@ -66,14 +68,45 @@ module TargetInput
     positions.map do |position|
       stock = position.stock
       prompt = "#{stock.symbol} (%) [Enter = #{percent(remaining)}%]"
-      weight = decimal(prompt, default: remaining) { |n| n.between?(0, remaining) }
+      next [stock, 0] if remaining.zero?
+
+      weight = read_percent(prompt, remaining)
       remaining -= weight
       progress(remaining)
       [stock, weight]
     end
   end
 
+  def read_percent(prompt, limit)
+    decimal(prompt, default: limit) do |value|
+      puts paint("Máximo disponible: #{number(limit)}%", :error) if value > limit
+      value <= limit
+    end
+  end
+
+  def edit_weight(targets)
+    list_values(targets, '%')
+    index = row_index(targets.size)
+    stock, old = targets[index]
+    limit = 100 - targets.sum(&:last) + old
+    targets[index][1] = read_percent("#{stock.symbol} (%) [Enter = #{number(limit)}%]", limit)
+  end
+
+  def list_values(entries, suffix = '')
+    entries.each_with_index { |(stock, value), i| puts "  #{i + 1}  #{stock.symbol}  #{number(value)}#{suffix}" }
+  end
+
+  def row_index(size)
+    decimal("Fila [1–#{size}]") { |n| n.frac.zero? && n.between?(1, size) }.to_i - 1
+  end
+
   def progress(remaining)
+    return puts "Por asignar: #{number(remaining)}%" if ENV.key?('PLAIN')
+
+    draw_progress(remaining)
+  end
+
+  def draw_progress(remaining)
     size = (columns - 26).clamp(0, 24)
     filled = ((100 - remaining) * size / 100).floor
     bar = ('█' * filled) + ('░' * (size - filled))
@@ -85,13 +118,23 @@ module TargetInput
   end
 end
 
-# A count takes the first stocks. Commas select specific rows.
+# Single indices and lists both identify rows.
 module SampleMenu
   include ConsoleInput
 
   SAMPLES = { 'AAPL' => 200, 'AMZN' => 100, 'TSLA' => 250, 'META' => 600, 'MSFT' => 400 }.freeze
 
   private
+
+  def sample_positions(selection)
+    step = BigDecimal('0.01')
+    puts paint('Enter = 0 · Se admiten centésimas.', :muted)
+    selection.map do |symbol, price|
+      stock = PortfolioManagement::Stock.new(symbol:, current_price: price, quantity_increment: step)
+      quantity = decimal("¿Cuántas acciones de #{symbol} tienes?", default: 0) { |n| (n % step).zero? }
+      PortfolioManagement::Position.new(stock:, quantity:)
+    end
+  end
 
   def choose_samples
     show_menu
@@ -112,14 +155,13 @@ module SampleMenu
     SAMPLES.each_with_index do |(symbol, price), index|
       puts format('  %<id>d   %<symbol>-5s  %<price>4d', id: index + 1, symbol:, price:)
     end
-    puts paint('[Enter] Todos los activos', :strong), '[1–5]   Cantidad (3 = primeros tres)',
+    puts paint('[Enter] Todos los activos', :strong), '[1–5]   Una fila (4 = META)',
          '[1,3,5] Elegir filas por número', '[m]     Captura manual'
   end
 
   def parse_selection(choice)
     return SAMPLES if choice.empty?
-    return SAMPLES.first(choice.to_i) if choice.match?(/\A[1-5]\z/)
-    return unless choice.match?(/\A[1-5](?: *, *[1-5])+\z/)
+    return unless choice.match?(/\A[1-5](?: *, *[1-5])*\z/)
 
     indices = choice.split(',').map(&:to_i)
     return unless indices.uniq == indices
@@ -145,44 +187,62 @@ class InteractiveRebalance
   private
 
   def session
-    positions = holdings
     loop do
-      simulate(positions)
-      puts
-      break unless change_target?
+      @positions = holdings
+      new_target
+      break unless navigate == :restart
     end
   end
 
-  def simulate(positions)
-    show_distribution(positions)
-    targets = allocation(positions)
+  def new_target
+    show_distribution(@positions)
+    @targets = allocation(@positions)
+    simulate
+  end
+
+  def simulate
     section('03 / 03   Plan de reequilibrio')
-    plan = PlanTable.new(positions:, target_allocation: targets)
-    @preset ? plan.compare : plan.print
+    @plan = PlanTable.new(positions: @positions, target_allocation: @targets)
+    @preset ? @plan.compare : @plan.print_result
   end
 
-  def change_target?
+  def navigate
     loop do
-      answer = ask('¿Probar otro objetivo? [s/N]').downcase
-      case answer
-      when 's', 'sí', 'si' then return true
-      when '', 'n', 'no' then return false
+      case menu_choice
+      when '1' then new_target
+      when '2' then edit_quantity
+      when '3' then show_details
+      when '4' then return :restart
+      when '' then return
+      else puts 'Selecciona 1, 2, 3 o 4.'
       end
-
-      puts 'Escribe s para recalcular o n para terminar.'
     end
-  rescue EOFError
-    false
   end
 
-  def sample_positions(selection)
-    step = BigDecimal('0.01')
-    puts paint('Enter = 0 · Se admiten centésimas.', :muted)
-    selection.map do |symbol, price|
-      stock = PortfolioManagement::Stock.new(symbol:, current_price: price, quantity_increment: step)
-      quantity = decimal("¿Cuántas acciones de #{symbol} tienes?", default: 0) { |n| (n % step).zero? }
-      PortfolioManagement::Position.new(stock:, quantity:)
-    end
+  def menu_choice
+    puts '', '[1] Objetivo    [2] Cantidades', '[3] Detalle     [4] Nueva cartera'
+    choice = ask('[Enter/q] Salir · Opción').downcase
+    { 's' => '1', 'n' => '' }.fetch(choice, choice)
+  rescue EOFError
+    ''
+  end
+
+  def show_details
+    @preset ? @plan.details : @plan.print
+  end
+
+  def edit_quantity
+    list_values(@positions.map { |p| [p.stock, p.quantity] })
+    index = row_index(@positions.size)
+    @positions[index] = revised_position(@positions[index].stock)
+    show_distribution(@positions)
+    simulate
+  end
+
+  def revised_position(stock)
+    step = stock.quantity_increment
+    quantity = decimal("Cantidad (paso #{number(step)})") { |n| (n % step).zero? }
+    PortfolioManagement::Position.new(stock:, quantity:)
   end
 
   def holdings

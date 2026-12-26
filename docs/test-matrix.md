@@ -292,7 +292,7 @@ DOC-01 a DOC-06 tienen evidencia local. DOC-07 y DOC-08 requieren la conversaci�
 | CLI-09 | Enter para cinco activos de ejemplo, 10 AAPL y el resto vacío, objetivo 50% AAPL y 50% AMZN | Sin capturar precios, mostrar 2,000 de capital y proponer vender 5 AAPL y comprar 10 AMZN. |
 | CLI-10 | Salir con :q desde una pregunta | Terminar sin emitir órdenes ni secuencias ANSI en salida redirigida. |
 | CLI-11 | Simular una terminal de 40 columnas | Presentar los datos por activo sin perder cantidades ni importes. |
-| CLI-12 | Elegir 3 activos precargados | Pedir solo cantidades y objetivos de AAPL, AMZN y TSLA. |
+| CLI-12 | Elegir 1,2,3 como activos precargados | Pedir solo cantidades y objetivos de AAPL, AMZN y TSLA. |
 | CLI-13 | Elegir 2,2 y luego 2,4 | Rechazar duplicados y usar AMZN y META con precios precargados. |
 | CLI-14 | 3 AAPL y 0 AMZN, objetivo 50/50 | En enteras quedan 100. En centésimas vender 1.5 AAPL y comprar 3 AMZN deja 0. |
 | CLI-15 | Ingresar 1.005 y luego 1.25 AAPL en centésimas | Rechazar la primera cantidad y valorar la segunda en 250. |
@@ -301,3 +301,8 @@ DOC-01 a DOC-06 tienen evidencia local. DOC-07 y DOC-08 requieren la conversaci�
 | CLI-18 | 4 AAPL y 2 META antes de introducir objetivos | Ver 800 (40%) y 1200 (60%) antes de la primera pregunta de distribución. |
 | CLI-19 | 4 AAPL y 2 META con objetivo 50/50 | Distinguir el desequilibrio sin mejora en enteras del plan disponible en fracciones. |
 | CLI-20 | Tabla en 80 columnas | Título con dos espacios y tabla con cuatro, separados por una línea vacía. |
+| CLI-21 | Selección 4 | Preguntar solo por META. |
+| CLI-22 | Objetivo 100% al primer activo | Omitir preguntas agotado el saldo y mostrar cero para los demás. |
+| CLI-23 | Editar una cantidad, consultar detalle y comenzar otra simulación | Conservar objetivos al editar y limpiar datos al reiniciar. |
+| CLI-24 | Corregir un objetivo incompleto | Conservar las filas que no se editan. |
+| CLI-25 | 4 AAPL y 2 META al 50% | Desviación de 20 y 0.4 pp, efectivo de 0 y 4. |
