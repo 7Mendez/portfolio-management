@@ -46,14 +46,14 @@ module Terminal
     puts paint('─' * columns, :muted) unless ENV.key?('PLAIN')
   end
 
-  def table(title, headers, rows, spaced: false)
+  def table(title, headers, rows)
     puts "\n  #{paint(title)}"
     puts unless @lines
     widths = [headers, *rows].transpose.map { |column| column.map(&:length).max }
     gap = column_gap(widths) unless ENV.key?('PLAIN')
     return cards(headers, rows) unless gap
 
-    grid(headers, rows, widths, gap, spaced)
+    grid(headers, rows, widths, gap)
   end
 
   def column_gap(widths)
@@ -65,19 +65,12 @@ module Terminal
     puts INDENT + text
   end
 
-  def grid(headers, rows, widths, gap, spaced)
+  def grid(headers, rows, widths, gap)
     template = widths.map { |width| "%#{width}s" }.join(gap).sub('%', '%-')
     heading = format(template, *headers)
     table_line paint(heading, :strong)
     table_line paint(heading.gsub(/[^|]/, '─').tr('|', '┼'), :muted)
-    draw_rows(template, rows, spaced)
-  end
-
-  def draw_rows(template, rows, spaced)
-    rows.each_with_index do |row, index|
-      table_line('') if spaced && index.positive?
-      table_line highlight(format(template, *row), row[1])
-    end
+    rows.each { |row| table_line highlight(format(template, *row), row[1]) }
   end
 
   def cards(headers, rows)
