@@ -38,4 +38,10 @@ RSpec.describe PortfolioManagement do
     expect(output).to include('Captura cancelada')
     expect(output).not_to include('Cartera proyectada')
   end
+
+  it 'distinguishes zero capital from balanced holdings', case_id: 'CLI-06' do
+    output = run_example('interactive_rebalance', "1\nMETA\n10\n\n0\n100\n")
+    expect(output).to include('Sin capital', 'META | 0 | 0 | — | 100%')
+    expect(output).not_to include('coincide con el objetivo')
+  end
 end

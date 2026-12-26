@@ -34,6 +34,8 @@ class PlanTable
   end
 
   def operations
+    return puts("\nSin capital para distribuir.") if @total.zero?
+
     if @trades.empty?
       message = WARNINGS.fetch(@plan.warning, 'La cartera coincide con el objetivo.')
       return puts("\nSin operaciones. #{message}")

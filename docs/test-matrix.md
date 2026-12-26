@@ -286,3 +286,4 @@ DOC-01 a DOC-06 tienen evidencia local. DOC-07 y DOC-08 requieren la conversaci�
 | CLI-03 | Captura interactiva con precio inválido, símbolo repetido y objetivo incompleto | Permitir corregir y obtener el mismo plan que en CLI-01. |
 | CLI-04 | Cartera equilibrada con un activo | Mostrar la posición sin proponer órdenes. |
 | CLI-05 | Entrada interrumpida | Terminar sin calcular un plan parcial. |
+| CLI-06 | Todas las cantidades en cero | Indicar que no hay capital y mostrar pesos indefinidos. |
