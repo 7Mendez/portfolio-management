@@ -46,6 +46,8 @@ bundle exec rake verify
 bundle exec ruby -Ilib examples/interactive_rebalance.rb
 ```
 
+La consola guía la captura en tres pasos. La barra muestra cuánto has asignado. Escribe `:q` para salir desde cualquier pregunta. Si una tabla no cabe, verás los datos agrupados por activo. Usa `NO_COLOR=1` para desactivar el color.
+
 **Inicio rápido.** Pulsa Enter para usar AAPL, AMZN, TSLA, META y MSFT con precios ficticios y acciones enteras. Indica cuántas tienes de cada una o pulsa Enter para dejar la cantidad en cero. Verás el valor actual antes de elegir los porcentajes objetivo.
 
 **Captura manual.** Escribe el número de activos en lugar de pulsar Enter. Cuenta cada símbolo una sola vez, incluidos los que quieres incorporar. Ingresa el precio, el incremento y la cantidad actual de cada activo. Pulsa Enter en el incremento para operar con acciones enteras o escribe `0.01` para centésimas. Usa cantidad `0` si todavía no tienes acciones del activo.

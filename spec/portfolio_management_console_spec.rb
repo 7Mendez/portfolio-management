@@ -3,8 +3,9 @@
 require 'open3'
 
 RSpec.describe PortfolioManagement do
-  def run_example(name, input = '')
-    output, error, result = Open3.capture3(RbConfig.ruby, '-Ilib', "examples/#{name}.rb", stdin_data: input)
+  def run_example(name, input = '', width: 80)
+    output, error, result = Open3.capture3({ 'COLUMNS' => width.to_s }, RbConfig.ruby, '-Ilib',
+                                           "examples/#{name}.rb", stdin_data: input)
     raise error unless result.success?
 
     output.force_encoding('UTF-8').squeeze(' ')
@@ -67,5 +68,17 @@ RSpec.describe PortfolioManagement do
     expect(output).to include('AAPL | Vender | 5 | 1000', 'AMZN | Comprar | 10 | 1000', 'Valor actual: 2000')
     expect(output.scan('¿Cuántas acciones').size).to eq(5)
     expect(output).not_to include('Precio actual (> 0)')
+  end
+
+  it 'exits cleanly without color escapes in pipes', case_id: 'CLI-10' do
+    output = run_example('interactive_rebalance', "\n2\n:q\n")
+    expect(output).to include('Sesión finalizada')
+    expect(output).not_to include("\e[", 'Operaciones propuestas')
+  end
+
+  it 'stacks wide tables on narrow consoles', case_id: 'CLI-11' do
+    output = run_example('basic_rebalance', width: 40)
+    expect(output).to include("META\n Precio: 600", 'Acciones: 35', 'Valor: 7000')
+    expect(output.lines.map { |line| line.chomp.size }.max).to be <= 40
   end
 end

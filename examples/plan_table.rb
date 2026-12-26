@@ -1,7 +1,11 @@
 # frozen_string_literal: true
 
+require_relative 'terminal'
+
 # Only the presentation layer projects the plan onto the original positions.
 class PlanTable
+  include Terminal
+
   WARNINGS = {
     insufficient_capital: 'Capital insuficiente para mejorar la distribución.',
     no_improvement: 'Ninguna operación evaluada mejora la distribución.'
@@ -18,11 +22,11 @@ class PlanTable
   end
 
   def print
-    puts "Valor de la cartera: #{number(@total)}"
+    puts paint("Valor de la cartera: #{number(@total)}", :strong)
     table('Cartera actual', %w[Activo Precio Acciones Valor Peso Objetivo], @stocks.map { |s| current(s) })
     operations
     table('Cartera proyectada', %w[Activo Acciones Valor Peso Objetivo], projected)
-    puts "Efectivo restante: #{number(@plan.remaining_cash)}"
+    puts paint("Efectivo restante: #{number(@plan.remaining_cash)}", :strong)
   end
 
   private
@@ -77,12 +81,5 @@ class PlanTable
 
   def number(value)
     BigDecimal(value).to_s('F').delete_suffix('.0')
-  end
-
-  def table(title, headers, rows)
-    widths = [headers, *rows].transpose.map { |column| column.map(&:length).max }
-    template = widths.map { |width| "%#{width}s" }.join(' | ').sub('%', '%-')
-    puts "\n#{title}", format(template, *headers), widths.map { |width| '-' * width }.join('-+-')
-    rows.each { |row| puts format(template, *row) }
   end
 end

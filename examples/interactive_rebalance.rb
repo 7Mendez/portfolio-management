@@ -5,12 +5,18 @@ require_relative 'plan_table'
 
 # Shared prompts for the sample and manual portfolios.
 module ConsoleInput
+  include Terminal
+
   private
 
   def ask(prompt)
-    print "#{prompt}: "
+    print paint('› '), prompt, prompt.end_with?('?') ? ' ' : ': '
     $stdout.flush
-    $stdin.readline.strip
+    answer = $stdin.readline.strip
+    puts unless $stdin.tty?
+    throw :quit if answer.casecmp?(':q')
+
+    answer
   end
 
   def decimal(prompt, default: nil)
@@ -21,40 +27,86 @@ module ConsoleInput
       value = BigDecimal(text) if text.match?(/\A\d+(?:\.\d+)?\z/)
       return value if value && yield(value)
 
-      puts 'Dato inválido. Revisa el rango y usa punto para los decimales.'
+      puts paint('Dato inválido. Revisa el rango y usa punto decimal.', :error)
     end
+  end
+end
+
+# Capture a complete allocation before proposing trades.
+module TargetInput
+  include ConsoleInput
+
+  private
+
+  def allocation(positions)
+    loop do
+      section('02 / 03   Distribución objetivo')
+      puts 'Usa 0% para salir de una posición.'
+      targets = read_weights(positions)
+      total = targets.sum(&:last)
+      return targets if total == 100
+
+      puts paint("Suma: #{percent(total)}%. Debe ser 100%.", :error), 'Repite los porcentajes.'
+    end
+  end
+
+  def read_weights(positions)
+    remaining = BigDecimal(100)
+    positions.map do |position|
+      stock = position.stock
+      weight = decimal("#{stock.symbol} (%) [0–#{percent(remaining)}]") { |n| n.between?(0, remaining) }
+      remaining -= weight
+      progress(remaining)
+      [stock, weight]
+    end
+  end
+
+  def progress(remaining)
+    size = (columns - 26).clamp(0, 24)
+    filled = ((100 - remaining) * size / 100).floor
+    bar = ('█' * filled) + ('░' * (size - filled))
+    puts paint(bar, remaining.zero? ? :buy : :accent) + "  Por asignar: #{percent(remaining)}%"
+  end
+
+  def percent(value)
+    value.to_s('F').delete_suffix('.0')
   end
 end
 
 # Keep the original holdings while the user adjusts the target percentages.
 class InteractiveRebalance
-  include ConsoleInput
+  include TargetInput
 
   SAMPLES = { 'AAPL' => 200, 'AMZN' => 100, 'TSLA' => 250, 'META' => 600, 'MSFT' => 400 }.freeze
 
   def run
-    puts 'Reequilibrio de cartera · Simulación sin ejecución de órdenes'
-    puts 'Incluye también los activos que deseas comprar. Usa punto decimal y cantidades sin separadores de miles.'
-    positions = holdings
-    loop do
-      simulate(positions)
-      break unless change_target?
-    end
-  rescue EOFError
+    section('PORTFOLIO  /  Simulador de cartera')
+    puts 'Sin ejecución de órdenes', paint(':q  Salir en cualquier momento', :muted)
+    catch(:quit) { session }
+    puts paint('Sesión finalizada.', :muted)
+  rescue EOFError, Interrupt
     puts "\nCaptura cancelada."
   end
 
   private
 
+  def session
+    positions = holdings
+    loop do
+      simulate(positions)
+      break unless change_target?
+    end
+  end
+
   def simulate(positions)
     targets = allocation(positions)
-    puts
+    section('03 / 03   Plan de reequilibrio')
     PlanTable.new(positions:, target_allocation: targets).print
   end
 
   def change_target?
     loop do
-      answer = ask("\n¿Cambiar la distribución objetivo sobre la cartera original? [s/N]").downcase
+      answer = ask('¿Probar otro objetivo? [s/N]').downcase
       case answer
       when 's', 'sí', 'si' then return true
       when '', 'n', 'no' then return false
@@ -67,16 +119,18 @@ class InteractiveRebalance
   end
 
   def asset_count
-    puts 'Precios ficticios por acción (acciones enteras)'
-    SAMPLES.each { |symbol, price| puts format('%<symbol>-5s | %<price>4d', symbol:, price:) }
-    prompt = 'Pulsa Enter para usar estos cinco activos o escribe cuántos quieres ingresar manualmente'
-    decimal(prompt, default: 0) { |n| n.positive? && n.frac.zero? }.to_i
+    section('01 / 03   Posiciones actuales')
+    puts 'Precios ficticios · Acciones enteras'
+    SAMPLES.each { |symbol, price| puts format('  %<symbol>-5s  %<price>4d', symbol:, price:) }
+    puts paint('[Enter] Usar estos cinco activos', :strong), '[1…n]   Ingresar activos manualmente'
+    decimal('Número de activos', default: 0) { |n| n.positive? && n.frac.zero? }.to_i
   end
 
   def sample_positions
+    puts paint('Enter equivale a 0 acciones.', :muted)
     positions = SAMPLES.map do |symbol, price|
       stock = PortfolioManagement::Stock.new(symbol:, current_price: price)
-      quantity = decimal("¿Cuántas acciones de #{symbol} tienes? [Enter = 0]", default: 0) { |n| n.frac.zero? }
+      quantity = decimal("¿Cuántas acciones de #{symbol} tienes?", default: 0) { |n| n.frac.zero? }
       PortfolioManagement::Position.new(stock:, quantity:)
     end
     puts "Valor actual: #{positions.sum(&:market_value).to_s('F').delete_suffix('.0')}"
@@ -91,6 +145,7 @@ class InteractiveRebalance
   end
 
   def manual_positions(count)
+    puts 'Incluye activos nuevos con cantidad 0.', 'Usa punto decimal, sin separadores.'
     entries = {}
     until entries.size == count
       symbol = next_symbol(entries, count)
@@ -110,38 +165,12 @@ class InteractiveRebalance
 
   def position(symbol)
     price = decimal('Precio actual (> 0)', &:positive?)
-    step = decimal('Incremento (Enter para 1, por ejemplo 0.01 para centésimas)', default: BigDecimal(1), &:positive?)
+    step = decimal('Incremento [Enter = 1, ej. 0.01]', default: BigDecimal(1), &:positive?)
     stock = PortfolioManagement::Stock.new(symbol:, current_price: price, quantity_increment: step)
-    quantity = decimal("Acciones actuales (0 si aún no tienes, múltiplo de #{step.to_s('F').sub(/\.0$/, '')})") do |n|
+    quantity = decimal("Cantidad (múltiplo de #{step.to_s('F').sub(/\.0$/, '')})") do |n|
       (n % step).zero?
     end
     PortfolioManagement::Position.new(stock:, quantity:)
-  end
-
-  def allocation(positions)
-    loop do
-      puts "\nDistribución objetivo en porcentajes. Usa 0 para salir de una posición."
-      targets = read_weights(positions)
-      total = targets.sum(&:last)
-      return targets if total == 100
-
-      puts "La suma es #{total.to_s('F')}%. Debe ser 100%. Vuelve a ingresar los porcentajes."
-    end
-  end
-
-  def read_weights(positions)
-    remaining = BigDecimal(100)
-    positions.map do |position|
-      stock = position.stock
-      weight = decimal("#{stock.symbol} (%) [0–#{percent(remaining)}]") { |n| n.between?(0, remaining) }
-      remaining -= weight
-      puts "Por asignar: #{percent(remaining)}%"
-      [stock, weight]
-    end
-  end
-
-  def percent(value)
-    value.to_s('F').delete_suffix('.0')
   end
 end
 
