@@ -52,4 +52,12 @@ RSpec.describe PortfolioManagement do
     expect(output).to include('META | Vender | 5', 'META | 10 | 6000 | 60% | 60%', 'Sin operaciones')
     expect(output.scan('Precio actual').size).to eq(2)
   end
+
+  it 'tracks the unallocated percentage and retries only the excess', case_id: 'CLI-08' do
+    input = "3\nAAPL\n100\n\n10\nAMZN\n100\n\n0\nTSLA\n100\n\n0\n40\n50\n11\n10\nn\n"
+    output = run_example('interactive_rebalance', input)
+    expect(output.scan(/Por asignar: (\d+)%/).flatten).to eq(%w[60 10 0])
+    expect(output.scan('TSLA (%)').size).to eq(2)
+    expect(output).to include('Cartera proyectada')
+  end
 end

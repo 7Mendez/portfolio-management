@@ -48,7 +48,7 @@ bundle exec ruby -Ilib examples/interactive_rebalance.rb
 
 Cuenta cada símbolo una sola vez, incluidos los que quieres incorporar. Ingresa el precio, el incremento y la cantidad actual de cada activo. Pulsa Enter en el incremento para operar con acciones enteras o escribe `0.01` para centésimas. Usa cantidad `0` si todavía no tienes acciones del activo.
 
-Después, indica el porcentaje objetivo de cada símbolo. Escribe `30` para indicar 30% o `0` para salir de una posición. Si la suma difiere de 100%, puedes corregir los porcentajes sin repetir los demás datos.
+Después, indica el porcentaje objetivo de cada símbolo. Escribe `30` para indicar 30% o `0` para salir de una posición. Después de cada entrada verás el porcentaje pendiente. Si superas el saldo, solo se repite ese campo. Si al final falta parte del 100%, puedes corregir los porcentajes sin repetir los demás datos.
 
 Después de cada simulación, escribe `s` para probar otros porcentajes con las cantidades y precios originales. Las operaciones propuestas no se acumulan. Pulsa Enter o escribe `n` para terminar.
 

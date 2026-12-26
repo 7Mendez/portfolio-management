@@ -93,14 +93,27 @@ class InteractiveRebalance
   def allocation(positions)
     loop do
       puts "\nDistribución objetivo en porcentajes. Usa 0 para salir de una posición."
-      targets = positions.map do |position|
-        [position.stock, decimal("#{position.stock.symbol} (%)") { |n| n.between?(0, 100) }]
-      end
+      targets = read_weights(positions)
       total = targets.sum(&:last)
       return targets if total == 100
 
       puts "La suma es #{total.to_s('F')}%. Debe ser 100%. Vuelve a ingresar los porcentajes."
     end
+  end
+
+  def read_weights(positions)
+    remaining = BigDecimal(100)
+    positions.map do |position|
+      stock = position.stock
+      weight = decimal("#{stock.symbol} (%) [0–#{percent(remaining)}]") { |n| n.between?(0, remaining) }
+      remaining -= weight
+      puts "Por asignar: #{percent(remaining)}%"
+      [stock, weight]
+    end
+  end
+
+  def percent(value)
+    value.to_s('F').delete_suffix('.0')
   end
 end
 
