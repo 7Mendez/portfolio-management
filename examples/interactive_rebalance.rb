@@ -135,6 +135,17 @@ module SampleMenu
     end
   end
 
+  def select_sample(symbols)
+    symbols.each_with_index { |symbol, index| puts "  [#{index + 1}] #{symbol}" }
+    loop do
+      input = ask('Número [Enter para volver]')
+      return if input.empty?
+      return symbols[input.to_i - 1] if input.match?(/\A\d+\z/) && input.to_i.between?(1, symbols.size)
+
+      puts "Elige un número del 1 al #{symbols.size}."
+    end
+  end
+
   def choose_samples
     show_menu
     loop do

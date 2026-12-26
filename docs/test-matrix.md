@@ -311,4 +311,4 @@ DOC-01 a DOC-06 tienen evidencia local. DOC-07 y DOC-08 requieren la conversaci�
 | DOC-10 | Terminal de 24 filas | Aislar la sesión, paginar resultados, volver y restaurar la terminal al salir. |
 | DOC-11 | Terminal interactiva | Intercalar flechas, rueda, clics SGR y X10 entre dígitos. Conservar cantidad, borrado y salida con Ctrl+C. |
 | DOC-12 | AAPL 4, META 2 al 50/50, terminal 76 × 40 | Ver las dos operaciones y la comparación en una pantalla. A 24 filas, mantener títulos y datos juntos. |
-| DOC-13 | Objetivos 25/25 para AAPL y META | Añadir TSLA con cero unidades, asignar el 50% pendiente y comprobar compra de 4 TSLA sobre 2,000. Reiniciar solo porcentajes. |
+| DOC-13 | Objetivos 25/25 para AAPL y META | Rechazar 0 y seleccionar TSLA con el índice 2 de la lista disponible (1 AMZN, 2 TSLA, 3 MSFT), con cero unidades, asignar el 50% pendiente y comprobar compra de 4 TSLA sobre 2,000. Reiniciar solo porcentajes. |

@@ -96,8 +96,7 @@ module Screens
       return
     end
 
-    available.each { |symbol, price| puts "  #{symbol}  #{money(price)}" }
-    symbol = new_symbol { |name| available.key?(name) }
+    symbol = select_sample(available.keys)
     return unless symbol
 
     PortfolioManagement::Stock.new(symbol:, current_price: available.fetch(symbol), quantity_increment: '0.01')
