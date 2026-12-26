@@ -174,6 +174,6 @@ RSpec.describe PortfolioManagement do
   it 'separates the quote table from the selector', case_id: 'CLI-26' do
     output = run_example('interactive_rebalance', "q\n", width: 60)
     expect(output).to include('Activo | Empresa | Precio', '4 | META | Meta | 600.00')
-    expect(output).to include("400.00\n\n", "\n\n› Selección")
+    expect(output).to include("400.00\n\n", "\n\n › Selección")
   end
 end

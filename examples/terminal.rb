@@ -16,6 +16,12 @@ module Terminal
     "#{number((value * 100 / total).round(2))}%"
   end
 
+  def money(value)
+    integer, fraction = number(value).split('.')
+    grouped = integer.reverse.scan(/.{1,3}/).join(',').reverse
+    "#{grouped}.#{fraction.to_s.ljust(2, '0')}"
+  end
+
   def number(value)
     BigDecimal(value).to_s('F').delete_suffix('.0')
   end

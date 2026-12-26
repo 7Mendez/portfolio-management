@@ -39,7 +39,7 @@ module Comparison
   def indicators
     cash = @plan.remaining_cash
     points = ((deviation + (cash * 100)) / @total).round(2)
-    [amount(@total - cash), amount(cash), @trades.size.to_s, "#{number(points)} pp"]
+    [money(@total - cash), money(cash), @trades.size.to_s, "#{number(points)} pp"]
   end
 
   private
@@ -49,12 +49,6 @@ module Comparison
       value = (@units.fetch(stock, 0) + change(stock)) * stock.current_price
       ((value * 100) - (@total * @targets.fetch(stock))).abs
     end
-  end
-
-  def amount(value)
-    integer, fraction = number(value).split('.')
-    grouped = integer.reverse.scan(/.{1,3}/).join(',').reverse
-    "#{grouped}.#{fraction.to_s.ljust(2, '0')}"
   end
 
   def metrics(whole)

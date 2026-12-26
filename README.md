@@ -46,7 +46,7 @@ bundle exec rake verify
 bundle exec ruby -Ilib examples/interactive_rebalance.rb
 ```
 
-La consola guía la captura en tres pasos. La barra muestra cuánto has asignado. Escribe `:q` para salir desde cualquier pregunta. Si una tabla no cabe, verás los datos agrupados por activo. Usa `NO_COLOR=1` para desactivar el color o `PLAIN=1` para leer los datos por activo sin barras ni líneas decorativas. El resumen suma las diferencias absolutas entre pesos proyectados y objetivo, incluido el efectivo, en puntos porcentuales (pp).
+En una terminal interactiva, cada paso ocupa su propia pantalla. Antes de calcular, pulsa E para corregir una fila o Enter para confirmar. Con PLAIN=1 o entrada redirigida, el flujo es lineal y calcula automáticamente al completar el 100%. La barra muestra cuánto has asignado. Escribe `:q` para salir desde cualquier pregunta. Si una tabla no cabe, verás los datos agrupados por activo. Usa `NO_COLOR=1` para desactivar el color o `PLAIN=1` para leer los datos por activo sin barras ni líneas decorativas. El resumen suma las diferencias absolutas entre pesos proyectados y objetivo, incluido el efectivo, en puntos porcentuales (pp).
 
 **Inicio rápido.** Pulsa Enter para usar AAPL, AMZN, TSLA, META y MSFT con precios ficticios. Escribe `4` para seleccionar solo META o `1,3,5` para elegir AAPL, TSLA y MSFT. Una sola captura compara operaciones enteras y fraccionarias (0.01). Si ya tienes fracciones, solo se calcula el plan fraccionario para conservar tus cantidades originales. Indica cuántas tienes de cada una o pulsa Enter para dejar la cantidad en cero. Verás el valor actual antes de elegir los porcentajes objetivo.
 

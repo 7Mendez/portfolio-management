@@ -2,6 +2,7 @@
 
 require 'portfolio_management'
 require_relative 'plan_table'
+require_relative 'screens'
 
 # Shared prompts for the sample and manual portfolios.
 module ConsoleInput
@@ -10,7 +11,7 @@ module ConsoleInput
   private
 
   def ask(prompt)
-    print paint('› '), prompt, prompt.end_with?('?') ? ' ' : ': '
+    print paint('  › '), prompt, prompt.end_with?('?') ? ' ' : ': '
     $stdout.flush
     answer = $stdin.readline.strip
     puts unless $stdin.tty?
@@ -85,7 +86,7 @@ module TargetInput
   end
 
   def edit_weight(targets)
-    list_values(targets, '%')
+    list_values(targets, '%') unless screen?
     index = row_index(targets.size)
     stock, old = targets[index]
     limit = 100 - targets.sum(&:last) + old
@@ -114,7 +115,7 @@ module TargetInput
   end
 
   def percent(value)
-    value.to_s('F').delete_suffix('.0')
+    number(value)
   end
 end
 
@@ -150,7 +151,7 @@ module SampleMenu
   end
 
   def show_menu
-    section('01 / 03   Posiciones actuales')
+    screen? ? screen(1) : section('01 / 03   Posiciones actuales')
     companies = %w[Apple Amazon Tesla Meta Microsoft]
     rows = SAMPLES.map.with_index do |(symbol, price), index|
       [(index + 1).to_s, symbol, companies.fetch(index), "#{price}.00"]
@@ -173,12 +174,13 @@ end
 
 # Keep the original holdings while the user adjusts the target percentages.
 class InteractiveRebalance
+  include Screens
   include TargetInput
   include SampleMenu
 
   def run
-    puts paint('PORTFOLIO  /  Simulador de cartera')
-    puts 'Sin órdenes reales  ·  :q para salir'
+    puts paint('PORTFOLIO  /  Simulador de cartera') unless screen?
+    puts 'Sin órdenes reales  ·  :q para salir' unless screen?
     catch(:quit) { session }
     puts paint('Sesión finalizada.', :muted)
   rescue EOFError, Interrupt
@@ -196,13 +198,14 @@ class InteractiveRebalance
   end
 
   def new_target
-    show_distribution(@positions)
-    @targets = allocation(@positions)
+    show_distribution(@positions) unless screen?
+    @targets = screen? ? interactive_targets : allocation(@positions)
     simulate
   end
 
   def simulate
-    section('03 / 03   Plan de reequilibrio')
+    screen? ? screen(3) : section('03 / 03   Plan de reequilibrio')
+    puts paint("  Capital total    #{money(@positions.sum(&:market_value))}", :strong) if screen?
     @plan = PlanTable.new(positions: @positions, target_allocation: @targets)
     @preset ? @plan.compare : @plan.print_result
   end
@@ -221,7 +224,8 @@ class InteractiveRebalance
   end
 
   def menu_choice
-    puts '', '[1] Objetivo    [2] Cantidades', '[3] Detalle     [4] Nueva cartera'
+    puts '', paint('  ¿Qué deseas hacer?'), '    [1] Modificar objetivo', '    [2] Modificar cantidades',
+         '    [3] Ver detalle', '    [4] Nueva simulación', ''
     choice = ask('[Enter/q] Salir · Opción').downcase
     { 's' => '1', 'n' => '' }.fetch(choice, choice)
   rescue EOFError
