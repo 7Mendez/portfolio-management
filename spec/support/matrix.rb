@@ -15,8 +15,17 @@ module MatrixAudit
     @actual << id
   end
 
-  def self.expected
-    rows = File.read('docs/test-matrix.md', encoding: 'UTF-8').scan(/^\| ((?!DOC-)[A-Z]+-[\d.]+) \|/).flatten
+  def self.validate_rows!(rows)
+    missing = GROUPS.keys - rows
+    duplicates = rows.tally.select { |_, count| count > 1 }.keys
+    return if missing.empty? && duplicates.empty?
+
+    raise "Missing shared controls #{missing}, duplicates #{duplicates}"
+  end
+
+  def self.expected(markdown = File.read('docs/test-matrix.md', encoding: 'UTF-8'))
+    rows = markdown.scan(/^\| ((?!DOC-)[A-Z]+-[\d.]+) \|/).flatten
+    validate_rows!(rows)
     pairs = GROUPS.flat_map do |control, pattern|
       rows.grep(pattern).map { |id| "#{control}/#{id}" }
     end
@@ -24,9 +33,10 @@ module MatrixAudit
   end
 
   def self.verify!
-    return puts "Matrix: #{@actual.size} checks verified" if expected.sort == @actual.sort
+    required = expected
+    return puts "Matrix: #{@actual.size} checks verified" if required.sort == @actual.sort
 
-    raise "Missing #{expected - @actual}, unknown #{@actual - expected}, duplicates #{@actual.tally.select do |_, n|
+    raise "Missing #{required - @actual}, unknown #{@actual - required}, duplicates #{@actual.tally.select do |_, n|
       n > 1
     end}"
   end
