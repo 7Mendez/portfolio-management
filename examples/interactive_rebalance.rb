@@ -3,9 +3,11 @@
 require 'portfolio_management'
 require_relative 'plan_table'
 require_relative 'screens'
+require_relative 'terminal_input'
 
 # Shared prompts for the sample and manual portfolios.
 module ConsoleInput
+  include TerminalInput
   include Terminal
 
   private
@@ -13,8 +15,8 @@ module ConsoleInput
   def ask(prompt)
     print paint('  › '), prompt, prompt.end_with?('?') ? ' ' : ': '
     $stdout.flush
-    answer = $stdin.readline.strip
-    puts unless $stdin.tty?
+    answer = read_answer
+    puts
     throw :quit if %w[q :q].include?(answer.downcase)
 
     answer
