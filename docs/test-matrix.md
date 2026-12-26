@@ -319,3 +319,6 @@ DOC-01 a DOC-06 tienen evidencia local. DOC-07 y DOC-08 requieren la conversaci�
 |---|---|---|
 | MAT-01 | Retirar INV-05 | Rechazar la matriz e identificar el control faltante. |
 | MAT-02 | Repetir ERR-01 | Rechazar la matriz e identificar el control duplicado. |
+| CLI-27 | Letras en selección, cantidad y porcentaje | Repetir el campo, aceptar la corrección y calcular. |
+| CLI-28 | Letras en número de activos, precio, incremento, cantidad y fila | Continuar sin perder los datos de la captura manual. |
+| DOC-14 | Terminal US-ASCII, agregar activo | Probar a, q, Q y ñ antes del índice 2 y comprobar la compra de TSLA. |

@@ -17,7 +17,7 @@ module ConsoleInput
     $stdout.flush
     answer = read_answer
     puts
-    throw :quit if %w[q :q].include?(answer.downcase)
+    throw :quit if answer.casecmp?(':q')
 
     answer
   end
@@ -189,6 +189,7 @@ class InteractiveRebalance
   include SampleMenu
 
   def run
+    $stdin.set_encoding(Encoding::UTF_8)
     puts paint('PORTFOLIO  /  Simulador de cartera') unless screen?
     puts 'Sin órdenes reales  ·  :q para salir' unless screen?
     fullscreen { catch(:quit) { session } }

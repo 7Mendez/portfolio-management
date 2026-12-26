@@ -172,8 +172,21 @@ RSpec.describe PortfolioManagement do
   end
 
   it 'separates the quote table from the selector', case_id: 'CLI-26' do
-    output = run_example('interactive_rebalance', "q\n", width: 60)
+    output = run_example('interactive_rebalance', ":q\n", width: 60)
     expect(output).to include('Activo | Empresa | Precio', '4 | META | Meta | 600.00')
     expect(output).to include("400.00\n\n", "\n\n › Selección")
+  end
+
+  it 'retries selection, quantity and percentage after letters', case_id: 'CLI-27' do
+    output = run_example('interactive_rebalance', "q\n1\nQ\nñ\n2\nq\n100\n:q\n")
+    expect(output).to include('sin repetir', 'Valor actual: 400', 'Cartera equilibrada')
+    expect(output.scan('Dato inválido').size).to eq(3)
+  end
+
+  it 'recovers from letters in manual numeric fields and row selection', case_id: 'CLI-28' do
+    input = "m\nq\n1\nABC\nx\n10\nq\n1\nQ\n3\n80\nq\n1\n100\n:q\n"
+    output = run_example('interactive_rebalance', input)
+    expect(output.scan('Dato inválido').size).to eq(5)
+    expect(output).to include('Valor actual: 30', 'Cartera equilibrada')
   end
 end

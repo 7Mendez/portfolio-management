@@ -71,7 +71,7 @@ module ResultPages
     loop do
       case result_choice
       when 's', 'sí', 'si' then return true
-      when '', 'n', 'no' then return false
+      when '', 'n', 'no', 'q' then return false
       when '>' then @page += 1
       when '<' then @page -= 1
       end

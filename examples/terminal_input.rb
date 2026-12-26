@@ -8,7 +8,7 @@ module TerminalInput
   private
 
   def read_answer
-    return $stdin.readline.strip unless $stdin.tty?
+    return $stdin.readline.scrub.strip unless $stdin.tty?
 
     $stdin.raw { read_keys }
   end
@@ -16,6 +16,7 @@ module TerminalInput
   def read_keys
     buffer = +''
     while (key = $stdin.getc)
+      key = key.scrub
       return buffer.strip if key.match?(/[\r\n]/)
 
       handle_key(key, buffer)
