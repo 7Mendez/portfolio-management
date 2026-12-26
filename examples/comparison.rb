@@ -7,7 +7,7 @@ module Comparison
     comparison_table(whole)
     metrics(whole) if whole && @total.positive?
     if whole
-      whole.summary('A · Acciones enteras')
+      puts(whole.render_lines { whole.summary('A · Acciones enteras') })
     else
       puts 'Enteras no disponibles.', 'Ya hay fracciones en la cartera.'
     end
@@ -23,7 +23,8 @@ module Comparison
   def details
     if @units.values.all? { |quantity| quantity.frac.zero? }
       section('A · Acciones enteras')
-      whole_plan.print_result
+      whole = whole_plan
+      puts(whole.render_lines { whole.print_result })
     end
     section('B · Fraccionarias (0.01)')
     print_result

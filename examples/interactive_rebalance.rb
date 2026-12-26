@@ -175,13 +175,14 @@ end
 # Keep the original holdings while the user adjusts the target percentages.
 class InteractiveRebalance
   include Screens
+  include ResultPages
   include TargetInput
   include SampleMenu
 
   def run
     puts paint('PORTFOLIO  /  Simulador de cartera') unless screen?
     puts 'Sin órdenes reales  ·  :q para salir' unless screen?
-    catch(:quit) { session }
+    fullscreen { catch(:quit) { session } }
     puts paint('Sesión finalizada.', :muted)
   rescue EOFError, Interrupt
     puts "\nCaptura cancelada."
@@ -204,10 +205,9 @@ class InteractiveRebalance
   end
 
   def simulate
-    screen? ? screen(3) : section('03 / 03   Plan de reequilibrio')
-    puts paint("  Capital total    #{money(@positions.sum(&:market_value))}", :strong) if screen?
+    section('03 / 03   Plan de reequilibrio') unless screen?
     @plan = PlanTable.new(positions: @positions, target_allocation: @targets)
-    @preset ? @plan.compare : @plan.print_result
+    present { @preset ? @plan.compare : @plan.print_result }
   end
 
   def navigate
@@ -224,6 +224,8 @@ class InteractiveRebalance
   end
 
   def menu_choice
+    return page_choice if screen?
+
     puts '', paint('  ¿Qué deseas hacer?'), '    [1] Modificar objetivo', '    [2] Modificar cantidades',
          '    [3] Ver detalle', '    [4] Nueva simulación', ''
     choice = ask('[Enter/q] Salir · Opción').downcase
@@ -233,10 +235,11 @@ class InteractiveRebalance
   end
 
   def show_details
-    @preset ? @plan.details : @plan.print
+    present { @preset ? @plan.details : @plan.print }
   end
 
   def edit_quantity
+    screen(1) if screen?
     list_values(@positions.map { |p| [p.stock, p.quantity] })
     index = row_index(@positions.size)
     @positions[index] = revised_position(@positions[index].stock)

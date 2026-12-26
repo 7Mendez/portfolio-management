@@ -308,3 +308,4 @@ DOC-01 a DOC-06 tienen evidencia local. DOC-07 y DOC-08 requieren la conversaci�
 | CLI-25 | 4 AAPL y 2 META al 50% | Desviación de 20 y 0.4 pp, efectivo de 0 y 4. |
 | CLI-26 | Inicio a 60 columnas | Identificar empresa y precio, con espacio entre la tabla, los atajos y la selección. |
 | DOC-09 | Terminal interactiva | Recorrer tres pantallas, editar 50/50 a 40/60 antes de calcular, comprobar una barra y resultados editados. |
+| DOC-10 | Terminal de 24 filas | Aislar la sesión, paginar resultados, volver y restaurar la terminal al salir. |

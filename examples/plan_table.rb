@@ -1,11 +1,13 @@
 # frozen_string_literal: true
 
 require_relative 'terminal'
+require_relative 'result_pages'
 require_relative 'comparison'
 
 # Only the presentation layer projects the plan onto the original positions.
 class PlanTable
   include Terminal
+  include ResultLines
   include Comparison
 
   WARNINGS = {
