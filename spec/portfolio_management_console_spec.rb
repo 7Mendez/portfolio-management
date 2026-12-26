@@ -30,7 +30,7 @@ RSpec.describe PortfolioManagement do
 
   it 'shows a balanced holding without orders', case_id: 'CLI-04' do
     output = run_example('interactive_rebalance', "m\n1\nABC\n10\n0.01\n0.25\n100\n")
-    expect(output).to include('Sin operaciones', 'ABC | 0.25 | 2.5 | 100%')
+    expect(output).to include('Cartera equilibrada', 'Sin operaciones', 'ABC | 0.25 | 2.5 | 100%')
     expect(output).not_to include('Comprar', 'Vender')
   end
 
@@ -124,5 +124,13 @@ RSpec.describe PortfolioManagement do
     preview, prompt = output.split('02 / 03', 2)
     expect(preview).to include('Valor actual: 2000', 'AAPL | 200 | 4 | 800 | 40%', 'META | 600 | 2 | 1200 | 60%')
     expect(prompt).to include('AAPL (%)')
+  end
+
+  it 'distinguishes a constrained plan from a balanced portfolio', case_id: 'CLI-19' do
+    output = run_example('interactive_rebalance', "1,4\n4\n2\n50\n\nn\n")
+    whole, fractional = output.split('B · Fraccionarias')
+    expect(whole).to include('Reequilibrio limitado', 'La cartera sigue desequilibrada', 'Se conservan las posiciones')
+    expect(whole).not_to include('Cartera equilibrada')
+    expect(fractional).to include('Reequilibrio disponible', 'Efectivo restante: 4')
   end
 end

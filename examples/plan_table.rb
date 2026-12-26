@@ -8,7 +8,7 @@ class PlanTable
 
   WARNINGS = {
     insufficient_capital: 'Capital insuficiente para mejorar la distribución.',
-    no_improvement: 'Ninguna operación evaluada mejora la distribución.'
+    no_improvement: 'Con los incrementos permitidos, ningún plan evaluado acerca la cartera al objetivo.'
   }.freeze
 
   def initialize(positions:, target_allocation:)
@@ -70,15 +70,22 @@ class PlanTable
   def operations
     return puts("\nSin capital para distribuir.") if @total.zero?
 
-    if @trades.empty?
-      message = WARNINGS.fetch(@plan.warning, 'La cartera coincide con el objetivo.')
-      return puts("\nSin operaciones. #{message}")
-    end
+    return explain_unchanged if @trades.empty?
 
+    puts paint('Reequilibrio disponible')
     rows = @plan.trades.map do |trade|
       [trade.symbol, trade.side == :sell ? 'Vender' : 'Comprar', number(trade.quantity), number(trade.amount)]
     end
     table('Operaciones propuestas', %w[Activo Operación Acciones Importe], rows)
+  end
+
+  def explain_unchanged
+    unless @plan.warning
+      return puts paint('Cartera equilibrada', :buy), 'Sin operaciones. La distribución ya cumple el objetivo.'
+    end
+
+    puts paint('Reequilibrio limitado', :sell), 'La cartera sigue desequilibrada.',
+         WARNINGS.fetch(@plan.warning), 'Se conservan las posiciones actuales.'
   end
 
   def projected
