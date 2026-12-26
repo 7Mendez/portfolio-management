@@ -137,6 +137,7 @@ class InteractiveRebalance
     positions = holdings
     loop do
       simulate(positions)
+      puts
       break unless change_target?
     end
   end

@@ -27,22 +27,30 @@ module Terminal
   end
 
   def table(title, headers, rows)
-    section(title)
+    puts "\n#{paint(title)}", ''
     widths = [headers, *rows].transpose.map { |column| column.map(&:length).max }
-    return cards(headers, rows) if widths.sum + (3 * (headers.size - 1)) > columns
+    gap = column_gap(widths)
+    return cards(headers, rows) unless gap
 
-    grid(headers, rows, widths)
+    grid(headers, rows, widths, gap)
   end
 
-  def grid(headers, rows, widths)
-    template = widths.map { |width| "%#{width}s" }.join(' | ').sub('%', '%-')
-    puts paint(format(template, *headers), :strong)
-    puts paint(widths.map { |width| '─' * width }.join('─┼─'), :muted)
+  def column_gap(widths)
+    available = columns - widths.sum
+    ['  |  ', ' | '].find { |gap| gap.size * (widths.size - 1) <= available }
+  end
+
+  def grid(headers, rows, widths, gap)
+    template = widths.map { |width| "%#{width}s" }.join(gap).sub('%', '%-')
+    heading = format(template, *headers)
+    puts paint(heading, :strong)
+    puts paint(heading.gsub(/[^|]/, '─').tr('|', '┼'), :muted)
     rows.each { |row| puts highlight(format(template, *row), row[1]) }
   end
 
   def cards(headers, rows)
-    rows.each do |row|
+    rows.each_with_index do |row, index|
+      puts if index.positive?
       puts paint(row.first, :strong)
       headers.zip(row).drop(1).each do |label, value|
         puts highlight("  #{label}: #{value}", value)

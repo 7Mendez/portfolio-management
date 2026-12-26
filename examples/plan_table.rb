@@ -46,6 +46,7 @@ class PlanTable
   def print_result
     operations
     table('Cartera proyectada', %w[Activo Acciones Valor Peso Objetivo], projected)
+    puts
     puts paint("Efectivo restante: #{number(@plan.remaining_cash)}", :strong)
   end
 
