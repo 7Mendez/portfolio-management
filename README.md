@@ -50,6 +50,8 @@ Cuenta cada símbolo una sola vez, incluidos los que quieres incorporar. Ingresa
 
 Después, indica el porcentaje objetivo de cada símbolo. Escribe `30` para indicar 30% o `0` para salir de una posición. Si la suma difiere de 100%, puedes corregir los porcentajes sin repetir los demás datos.
 
+Después de cada simulación, escribe `s` para probar otros porcentajes con las cantidades y precios originales. Las operaciones propuestas no se acumulan. Pulsa Enter o escribe `n` para terminar.
+
 Los tres ejemplos muestran la cartera actual, las operaciones propuestas y la cartera proyectada. Los pesos se muestran redondeados a dos decimales. Si el valor total es cero, el peso aparece como `—`.
 
 ## Integrar en una aplicación

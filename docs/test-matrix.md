@@ -287,3 +287,4 @@ DOC-01 a DOC-06 tienen evidencia local. DOC-07 y DOC-08 requieren la conversaci�
 | CLI-04 | Cartera equilibrada con un activo | Mostrar la posición sin proponer órdenes. |
 | CLI-05 | Entrada interrumpida | Terminar sin calcular un plan parcial. |
 | CLI-06 | Todas las cantidades en cero | Indicar que no hay capital y mostrar pesos indefinidos. |
+| CLI-07 | Cambiar de 30/70 a 60/40 sobre las posiciones de CLI-01 | Mostrar dos planes sin recapturar posiciones. El segundo no propone operaciones. |

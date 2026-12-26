@@ -9,14 +9,35 @@ class InteractiveRebalance
     puts 'Reequilibrio de cartera · Simulación sin ejecución de órdenes'
     puts 'Incluye también los activos que deseas comprar. Usa punto decimal y cantidades sin separadores de miles.'
     positions = holdings
-    targets = allocation(positions)
-    puts
-    PlanTable.new(positions:, target_allocation: targets).print
+    loop do
+      simulate(positions)
+      break unless change_target?
+    end
   rescue EOFError
     puts "\nCaptura cancelada."
   end
 
   private
+
+  def simulate(positions)
+    targets = allocation(positions)
+    puts
+    PlanTable.new(positions:, target_allocation: targets).print
+  end
+
+  def change_target?
+    loop do
+      answer = ask("\n¿Cambiar la distribución objetivo sobre la cartera original? [s/N]").downcase
+      case answer
+      when 's', 'sí', 'si' then return true
+      when '', 'n', 'no' then return false
+      end
+
+      puts 'Escribe s para recalcular o n para terminar.'
+    end
+  rescue EOFError
+    false
+  end
 
   def ask(prompt)
     print "#{prompt}: "

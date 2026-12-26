@@ -44,4 +44,12 @@ RSpec.describe PortfolioManagement do
     expect(output).to include('Sin capital', 'META | 0 | 0 | — | 100%')
     expect(output).not_to include('coincide con el objetivo')
   end
+
+  it 'recalculates from the original holdings when targets change', case_id: 'CLI-07' do
+    input = "2\nMETA\n600\n\n10\nAAPL\n200\n\n20\n30\n70\ns\n60\n40\nn\n"
+    output = run_example('interactive_rebalance', input)
+    expect(output.scan('Cartera proyectada').size).to eq(2)
+    expect(output).to include('META | Vender | 5', 'META | 10 | 6000 | 60% | 60%', 'Sin operaciones')
+    expect(output.scan('Precio actual').size).to eq(2)
+  end
 end
