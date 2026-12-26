@@ -32,15 +32,15 @@ module ResultPages
   end
 
   def present(&)
+    @page = 0
     return yield unless screen?
 
     @results = @plan.render_lines(&)
-    @page = 0
   end
 
   def page_size
     height = $stdout.winsize.first
-    [(height.positive? ? height : 24) - 11, 1].max
+    [(height.positive? ? height : 24) - 9, 1].max
   end
 
   # Keep each table or group of instructions together whenever it fits.
@@ -67,17 +67,29 @@ module ResultPages
     end
   end
 
-  def page_choice
-    arrows = %w[< >]
+  def retry_target?
     loop do
-      pages = paginate(@results, page_size)
-      @page = @page.clamp(0, pages.size - 1)
-      draw_page(pages)
-      choice = ask('[Enter/q] Salir · Opción').downcase
-      return choice unless arrows.include?(choice)
-
-      @page += choice == '>' ? 1 : -1
+      case result_choice
+      when 's', 'sí', 'si' then return true
+      when '', 'n', 'no' then return false
+      when '>' then @page += 1
+      when '<' then @page -= 1
+      end
     end
+  rescue EOFError
+    false
+  end
+
+  def result_choice
+    draw_page(paginated_results) if screen?
+    puts
+    ask('¿Probar otro objetivo? [s/N]').downcase
+  end
+
+  def paginated_results
+    pages = paginate(@results, page_size)
+    @page = @page.clamp(0, pages.size - 1)
+    pages
   end
 
   def draw_page(pages)
@@ -87,6 +99,5 @@ module ResultPages
     puts if page.size < page_size
     puts page
     puts paint("  #{@page + 1}/#{pages.size}   [<] Anterior  [>] Siguiente") if pages.size > 1
-    puts '', '  [1] Objetivo    [2] Cantidades', '  [3] Detalle     [4] Nueva cartera'
   end
 end

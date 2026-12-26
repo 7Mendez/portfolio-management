@@ -303,7 +303,7 @@ DOC-01 a DOC-06 tienen evidencia local. DOC-07 y DOC-08 requieren la conversaci�
 | CLI-20 | Tabla en 80 columnas | Título con dos espacios y tabla con cuatro, separados por una línea vacía. |
 | CLI-21 | Selección 4 | Preguntar solo por META. |
 | CLI-22 | Objetivo 100% al primer activo | Omitir preguntas agotado el saldo y mostrar cero para los demás. |
-| CLI-23 | Editar una cantidad, consultar detalle y comenzar otra simulación | Conservar objetivos al editar y limpiar datos al reiniciar. |
+| CLI-23 | Finalizar con Enter | Mostrar solo la pregunta para probar otro objetivo y salir sin menú. |
 | CLI-24 | Corregir un objetivo incompleto | Conservar las filas que no se editan. |
 | CLI-25 | 4 AAPL y 2 META al 50% | Desviación de 20 y 0.4 pp, efectivo de 0 y 4. |
 | CLI-26 | Inicio a 60 columnas | Identificar empresa y precio, con espacio entre la tabla, los atajos y la selección. |

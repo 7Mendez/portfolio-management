@@ -193,10 +193,10 @@ class InteractiveRebalance
   private
 
   def session
+    @positions = holdings
     loop do
-      @positions = holdings
       new_target
-      break unless navigate == :restart
+      break unless retry_target?
     end
   end
 
@@ -210,49 +210,6 @@ class InteractiveRebalance
     section('03 / 03   Plan de reequilibrio') unless screen?
     @plan = PlanTable.new(positions: @positions, target_allocation: @targets)
     present { @preset ? @plan.compare(compact: screen?) : @plan.print_result }
-  end
-
-  def navigate
-    loop do
-      case menu_choice
-      when '1' then new_target
-      when '2' then edit_quantity
-      when '3' then show_details
-      when '4' then return :restart
-      when '' then return
-      else puts 'Selecciona 1, 2, 3 o 4.'
-      end
-    end
-  end
-
-  def menu_choice
-    return page_choice if screen?
-
-    puts '', paint('  ¿Qué deseas hacer?'), '    [1] Modificar objetivo', '    [2] Modificar cantidades',
-         '    [3] Ver detalle', '    [4] Nueva simulación', ''
-    choice = ask('[Enter/q] Salir · Opción').downcase
-    { 's' => '1', 'n' => '' }.fetch(choice, choice)
-  rescue EOFError
-    ''
-  end
-
-  def show_details
-    present { @preset ? @plan.details : @plan.print }
-  end
-
-  def edit_quantity
-    screen(1) if screen?
-    list_values(@positions.map { |p| [p.stock, p.quantity] })
-    index = row_index(@positions.size)
-    @positions[index] = revised_position(@positions[index].stock)
-    show_distribution(@positions)
-    simulate
-  end
-
-  def revised_position(stock)
-    step = stock.quantity_increment
-    quantity = decimal("Cantidad (paso #{number(step)})") { |n| (n % step).zero? }
-    PortfolioManagement::Position.new(stock:, quantity:)
   end
 
   def holdings

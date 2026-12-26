@@ -51,16 +51,6 @@ module Comparison
     puts '', paint("Efectivo restante: #{number(@plan.remaining_cash)}", :strong)
   end
 
-  def details
-    if @units.values.all? { |quantity| quantity.frac.zero? }
-      section('A · Acciones enteras')
-      whole = whole_plan
-      puts(whole.render_lines { whole.print_result })
-    end
-    section('B · Fraccionarias (0.01)')
-    print_result
-  end
-
   def projected_weights
     @stocks.map do |stock|
       quantity = @units.fetch(stock, 0) + change(stock)

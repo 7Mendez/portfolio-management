@@ -56,7 +56,7 @@ En una terminal compatible, el simulador usa una pantalla temporal y restaura la
 
 Después, indica el porcentaje objetivo de cada símbolo. Escribe `30` para indicar 30% o `0` para salir de una posición. Pulsa Enter en un porcentaje para asignar todo el saldo pendiente a ese activo. Después de cada entrada verás el porcentaje pendiente. Si superas el saldo, solo se repite ese campo. Si al final falta parte del 100%, puedes corregir los porcentajes sin repetir los demás datos.
 
-Al llegar al 100%, los activos restantes reciben 0% automáticamente. En el menú final, elige `1` para probar otro objetivo, `2` para editar una cantidad conservando los porcentajes, `3` para ver el detalle o `4` para empezar otra cartera. Las operaciones propuestas no se acumulan. Pulsa Enter para terminar.
+Al llegar al 100%, los activos restantes reciben 0% automáticamente. Al terminar, escribe `s` para probar otro objetivo con las mismas posiciones. Las operaciones propuestas no se acumulan. Pulsa Enter para terminar.
 
 Los tres ejemplos muestran la cartera actual, las operaciones propuestas y la cartera proyectada. Los pesos se muestran redondeados a dos decimales. Si el valor total es cero, el peso aparece como `—`.
 

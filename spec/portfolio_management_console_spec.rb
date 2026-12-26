@@ -154,10 +154,10 @@ RSpec.describe PortfolioManagement do
     expect(output).to include('AMZN | 0% | 0% | 0% | 0%')
   end
 
-  it 'edits quantities, expands details and restarts', case_id: 'CLI-23' do
-    output = run_example('interactive_rebalance', "4\n1\n100\n2\n1\n3\n3\n4\n1\n1\n100\nq\n")
-    expect(output).to include('Valor actual: 1800', 'META | 3 | 1800 | 100%', 'Valor actual: 200')
-    expect(output.scan('META (%)').size).to eq(1)
+  it 'exits on Enter without a numbered menu', case_id: 'CLI-23' do
+    output = run_example('interactive_rebalance', "4\n1\n100\n\n")
+    expect(output).to include('¿Probar otro objetivo?', 'Sesión finalizada')
+    expect(output).not_to include('[1] Objetivo', '[2] Cantidades', '[3] Detalle', '[4] Nueva cartera')
   end
 
   it 'corrects a single target', case_id: 'CLI-24' do
