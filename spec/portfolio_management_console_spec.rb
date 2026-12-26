@@ -170,4 +170,10 @@ RSpec.describe PortfolioManagement do
     output = run_example('interactive_rebalance', "1,4\n4\n2\n50\n\nq\n")
     expect(output).to include('Desviación | 20 pp | 0.4 pp', 'Efectivo | 0.00 | 4.00')
   end
+
+  it 'separates the quote table from the selector', case_id: 'CLI-26' do
+    output = run_example('interactive_rebalance', "q\n", width: 60)
+    expect(output).to include('Activo | Empresa | Precio', '4 | META | Meta | 600.00')
+    expect(output).to include("400.00\n\n", "\n\n› Selección")
+  end
 end

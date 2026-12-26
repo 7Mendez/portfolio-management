@@ -151,12 +151,13 @@ module SampleMenu
 
   def show_menu
     section('01 / 03   Posiciones actuales')
-    puts 'Precios ficticios por acción'
-    SAMPLES.each_with_index do |(symbol, price), index|
-      puts format('  %<id>d   %<symbol>-5s  %<price>4d', id: index + 1, symbol:, price:)
+    companies = %w[Apple Amazon Tesla Meta Microsoft]
+    rows = SAMPLES.map.with_index do |(symbol, price), index|
+      [(index + 1).to_s, symbol, companies.fetch(index), "#{price}.00"]
     end
-    puts paint('[Enter] Todos los activos', :strong), '[1–5]   Una fila (4 = META)',
-         '[1,3,5] Elegir filas por número', '[m]     Captura manual'
+    table('Activos · Precios ficticios', ['#', 'Activo', 'Empresa', 'Precio'], rows)
+    puts '', "  #{paint('[Enter]')}  Todos     #{paint('[m]')}  Manual",
+         "  #{paint('[1–5]')}    Una fila  #{paint('[1,4]')}  Varias", ''
   end
 
   def parse_selection(choice)
@@ -176,8 +177,8 @@ class InteractiveRebalance
   include SampleMenu
 
   def run
-    section('PORTFOLIO  /  Simulador de cartera')
-    puts 'Sin ejecución de órdenes', paint(':q  Salir en cualquier momento', :muted)
+    puts paint('PORTFOLIO  /  Simulador de cartera')
+    puts 'Sin órdenes reales  ·  :q para salir'
     catch(:quit) { session }
     puts paint('Sesión finalizada.', :muted)
   rescue EOFError, Interrupt
