@@ -31,11 +31,11 @@ module ResultPages
     print "\e[?1049l" if active
   end
 
-  def present(&)
+  def present(plan, &)
     @page = 0
     return yield unless screen?
 
-    @results = @plan.render_lines(&)
+    @results = plan.render_lines(&)
   end
 
   def page_size

@@ -61,7 +61,7 @@ module TargetInput
       total = targets.sum(&:last)
       return targets if total == 100
 
-      puts paint("Suma: #{percent(total)}%. Debe ser 100%.", :error)
+      puts paint("Suma: #{number(total)}%. Debe ser 100%.", :error)
       edit_weight(targets)
     end
   end
@@ -70,7 +70,7 @@ module TargetInput
     remaining = BigDecimal(100)
     positions.map do |position|
       stock = position.stock
-      prompt = "#{stock.symbol} (%) [Enter = #{percent(remaining)}%]"
+      prompt = "#{stock.symbol} (%) [Enter = #{number(remaining)}%]"
       next [stock, 0] if remaining.zero?
 
       weight = read_percent(prompt, remaining)
@@ -88,15 +88,15 @@ module TargetInput
   end
 
   def edit_weight(targets)
-    list_values(targets, '%') unless screen?
+    list_targets(targets) unless screen?
     index = row_index(targets.size)
     stock, old = targets[index]
     limit = 100 - targets.sum(&:last) + old
     targets[index][1] = read_percent("#{stock.symbol} (%) [Enter = #{number(limit)}%]", limit)
   end
 
-  def list_values(entries, suffix = '')
-    entries.each_with_index { |(stock, value), i| puts "  #{i + 1}  #{stock.symbol}  #{number(value)}#{suffix}" }
+  def list_targets(entries)
+    entries.each_with_index { |(stock, value), i| puts "  #{i + 1}  #{stock.symbol}  #{number(value)}%" }
   end
 
   def row_index(size)
@@ -113,11 +113,7 @@ module TargetInput
     size = (columns - 26).clamp(0, 24)
     filled = ((100 - remaining) * size / 100).floor
     bar = ('█' * filled) + ('░' * (size - filled))
-    puts paint(bar, remaining.zero? ? :buy : :accent) + "  Por asignar: #{percent(remaining)}%"
-  end
-
-  def percent(value)
-    number(value)
+    puts paint(bar, remaining.zero? ? :buy : :accent) + "  Por asignar: #{number(remaining)}%"
   end
 end
 
@@ -202,14 +198,10 @@ class InteractiveRebalance
 
   def new_target
     show_distribution(@positions) unless screen?
-    @targets = screen? ? interactive_targets : allocation(@positions)
-    simulate
-  end
-
-  def simulate
+    targets = screen? ? interactive_targets : allocation(@positions)
     section('03 / 03   Plan de reequilibrio') unless screen?
-    @plan = PlanTable.new(positions: @positions, target_allocation: @targets)
-    present { @preset ? @plan.compare(compact: screen?) : @plan.print_result }
+    plan = PlanTable.new(positions: @positions, target_allocation: targets)
+    present(plan) { @preset ? plan.compare(compact: screen?) : plan.print_result }
   end
 
   def holdings
