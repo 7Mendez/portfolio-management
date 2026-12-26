@@ -72,7 +72,7 @@ class PlanTable
 
     return explain_unchanged if @trades.empty?
 
-    puts paint('Reequilibrio disponible')
+    puts '', paint('Reequilibrio disponible')
     rows = @plan.trades.map do |trade|
       [trade.symbol, trade.side == :sell ? 'Vender' : 'Comprar', number(trade.quantity), number(trade.amount)]
     end

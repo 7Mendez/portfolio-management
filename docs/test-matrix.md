@@ -300,3 +300,4 @@ DOC-01 a DOC-06 tienen evidencia local. DOC-07 y DOC-08 requieren la conversaci�
 | CLI-17 | AAPL 50% y Enter en AMZN | Asignar el 50% restante a AMZN y calcular el plan. |
 | CLI-18 | 4 AAPL y 2 META antes de introducir objetivos | Ver 800 (40%) y 1200 (60%) antes de la primera pregunta de distribución. |
 | CLI-19 | 4 AAPL y 2 META con objetivo 50/50 | Distinguir el desequilibrio sin mejora en enteras del plan disponible en fracciones. |
+| CLI-20 | Tabla en 80 columnas | Título con dos espacios y tabla con cuatro, separados por una línea vacía. |

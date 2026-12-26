@@ -133,4 +133,12 @@ RSpec.describe PortfolioManagement do
     expect(whole).not_to include('Cartera equilibrada')
     expect(fractional).to include('Reequilibrio disponible', 'Efectivo restante: 4')
   end
+
+  it 'indents the entire table under its title', case_id: 'CLI-20' do
+    output = IO.popen({ 'COLUMNS' => '80' }, [RbConfig.ruby, '-Ilib', 'examples/basic_rebalance.rb'], &:read)
+    lines = output.lines
+    start = lines.index("  Cartera actual\n")
+    expect(lines[start + 1]).to eq("\n")
+    expect(lines.slice(start + 2, 4)).to all(start_with('    '))
+  end
 end
